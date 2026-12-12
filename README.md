@@ -52,8 +52,8 @@ For the recommended container workflow, install Docker Desktop with Docker Compo
 From the cloned project directory:
 
 ```sh
-git clone <repository-url>
-cd internship-application-tracker
+git clone https://github.com/ShayanAgha/Intern-Track.git
+cd Intern-Track
 cp .env.example .env
 ```
 
@@ -64,9 +64,13 @@ make up
 make migrate
 ```
 
-Open <http://localhost:8000>. Demo data seeding is planned but not implemented yet. Stop the stack with `make down`; add `-v` to `docker compose down` only when you intentionally want to remove local database and media volumes.
+Open <http://localhost:8000>. Stop the stack with `make down`; add `-v` to `docker compose down` only when you intentionally want to remove local database and media volumes.
 
-The Makefile also provides `make down`, `make test`, `make lint`, and `make logs`. Officer accounts can be created with `python manage.py create_officer --email officer@example.edu --full-name "Placement Officer"`; the command prompts for a password. Demo seeding and performance checks will be added in later phases.
+### Demo data
+
+Run `make seed` to populate the database through the real services (audit events, status history and notifications are all genuine). The command prints the credentials: one officer (`officer@demo.interntrack.test`), four employer HR accounts, and students `student01@demo.interntrack.test` through `student12@demo.interntrack.test`, all sharing the password `InternTrack#Demo2026`. It is safe to re-run — it does nothing if the demo officer already exists — and it requires `--force` when `DEBUG` is off because the password is published.
+
+The Makefile also provides `make down`, `make test`, `make lint`, and `make logs`. Officer accounts can be created with `python manage.py create_officer --email officer@example.edu --full-name "Placement Officer"`; the command prompts for a password.
 
 ## Local development
 
