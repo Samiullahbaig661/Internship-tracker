@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Placement summary{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="h3 mb-3">Placement summary</h1>
+  <p class="text-muted">{{ totals.selected }} of {{ totals.positions }} positions filled ({{ totals.fill_rate }}%) across approved and closed postings. {{ totals.placed_students }} of {{ totals.total_students }} students placed.</p>
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Title or company"></div>
+    <div class="col-md-4">
+      <select class="form-select" name="status">
+        <option value="">Any status</option>
+        {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-grid"><button class="btn btn-primary">Filter</button></div>
+  </form>
+  <table class="table table-hover align-middle">
+    <thead><tr><th>Posting</th><th>Company</th><th>Status</th><th>Applicants</th><th>Filled</th><th style="width:20%">Fill rate</th></tr></thead>
+    <tbody>
+    {% for p in page %}
+      <tr>
+        <td><a href="{% url 'postings:officer_posting_detail' p.pk %}">{{ p.title }}</a></td>
+        <td>{{ p.company.name }}</td><td>{{ p.get_status_display }}</td><td>{{ p.applicants }}</td>
+        <td>{{ p.selected }} / {{ p.positions }}</td>
+        <td><div class="progress" role="progressbar"><div class="progress-bar" style="width: {% widthratio p.selected p.positions 100 %}%"></div></div></td>
+      </tr>
+    {% empty %}<tr><td colspan="6" class="text-muted">No postings match.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% include "postings/_pager.html" %}
+</div>
+{% endblock %}

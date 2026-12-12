@@ -1,0 +1,10 @@
+<div class="row g-2 mb-4">
+  {% for value, label, n in rows %}
+    <div class="col-6 col-md-3 col-lg">
+      <div class="card text-center"><div class="card-body py-2">
+        <div class="fs-4 fw-semibold">{{ n }}</div>
+        <div class="small text-muted">{{ label }}</div>
+      </div></div>
+    </div>
+  {% endfor %}
+</div>

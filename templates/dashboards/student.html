@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="h3 mb-3">Welcome, {{ user.full_name }}</h1>
+  {% if not profile %}
+    <div class="alert alert-warning">No student profile was found for this account.</div>
+  {% else %}
+    {% if missing %}
+      <div class="alert alert-warning">Complete your profile before applying: {{ missing|join:", " }}.
+        <a href="{% url 'student_profile' %}">Open profile</a></div>
+    {% endif %}
+    <h2 class="h6">My applications</h2>
+    {% include "dashboards/_status_cards.html" with rows=status_rows %}
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <h2 class="h6">Upcoming interviews</h2>
+        <ul class="list-group mb-4">
+          {% for i in upcoming %}
+            <li class="list-group-item">
+              <strong>{{ i.application.posting.title }}</strong> · {{ i.application.posting.company.name }}<br>
+              {{ i.scheduled_at|date:"d M Y, H:i" }} ({{ i.get_mode_display }}), {{ i.location_or_link }}
+            </li>
+          {% empty %}<li class="list-group-item text-muted">None scheduled.</li>{% endfor %}
+        </ul>
+        <h2 class="h6">Recent applications</h2>
+        <ul class="list-group">
+          {% for a in recent %}
+            <li class="list-group-item d-flex justify-content-between">
+              <a href="{% url 'applications:student_application_detail' a.pk %}">{{ a.posting.title }} · {{ a.posting.company.name }}</a>
+              <span class="text-muted small">{{ a.get_status_display }}</span>
+            </li>
+          {% empty %}<li class="list-group-item text-muted">You have not applied yet.</li>{% endfor %}
+        </ul>
+      </div>
+      <div class="col-lg-6">
+        <h2 class="h6">Matches your skills</h2>
+        <ul class="list-group">
+          {% for p in recommended %}
+            <li class="list-group-item d-flex justify-content-between">
+              <a href="{% url 'postings:posting_detail' p.pk %}">{{ p.title }} · {{ p.company.name }}</a>
+              <span class="badge text-bg-light border">{{ p.matches }} skill match{{ p.matches|pluralize:"es" }}</span>
+            </li>
+          {% empty %}<li class="list-group-item text-muted">Add skills to your profile to see matches. <a href="{% url 'postings:browse' %}">Browse all</a>.</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Placement office{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="h3 mb-3">Placement office dashboard</h1>
+  <div class="row g-3 mb-4">
+    <div class="col-md-3"><a class="text-decoration-none" href="{% url 'employers:officer_company_list' %}">
+      <div class="card"><div class="card-body"><div class="fs-3">{{ pending_companies }}</div><div class="text-muted">Companies awaiting review</div></div></div></a></div>
+    <div class="col-md-3"><a class="text-decoration-none" href="{% url 'postings:officer_posting_list' %}">
+      <div class="card"><div class="card-body"><div class="fs-3">{{ pending_postings }}</div><div class="text-muted">Postings awaiting review</div></div></div></a></div>
+    <div class="col-md-3"><a class="text-decoration-none" href="{% url 'placement_summary' %}">
+      <div class="card"><div class="card-body"><div class="fs-3">{{ totals.fill_rate }}%</div><div class="text-muted">Positions filled ({{ totals.selected }} of {{ totals.positions }})</div></div></div></a></div>
+    <div class="col-md-3">
+      <div class="card"><div class="card-body"><div class="fs-3">{{ totals.placed_students }}</div><div class="text-muted">Students placed (of {{ totals.total_students }})</div></div></div></div>
+  </div>
+  <h2 class="h6">Companies</h2>
+  {% include "dashboards/_status_cards.html" with rows=company_status_rows %}
+  <h2 class="h6">Postings</h2>
+  {% include "dashboards/_status_cards.html" with rows=posting_status_rows %}
+  <h2 class="h6">Applications</h2>
+  {% include "dashboards/_status_cards.html" with rows=application_status_rows %}
+
+  <div class="d-flex justify-content-between align-items-center">
+    <h2 class="h6 mb-0">Recent activity</h2>
+    <a href="{% url 'audit:log_list' %}" class="small">Full audit log</a>
+  </div>
+  <table class="table table-sm mt-2">
+    <tbody>
+    {% for e in recent_events %}
+      <tr><td class="text-muted">{{ e.created_at|date:"d M H:i" }}</td><td>{{ e.action }}</td><td>{{ e.actor.email|default:"-" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
