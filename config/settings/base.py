@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 from django.contrib.messages import constants as message_constants
 
@@ -68,6 +69,10 @@ DATABASES = {
     }
 }
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+# Separate Redis database for the cache so cache.clear() never touches Channels data.
+CACHE_REDIS_URL = os.getenv(
+    "CACHE_REDIS_URL", urlunsplit(urlsplit(REDIS_URL)._replace(path="/1"))
+)
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
@@ -106,8 +111,14 @@ ALLOWED_STUDENT_EMAIL_DOMAIN = (
 )
 CACHES = {
     "default": {
-        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
-        "LOCATION": "interntrack",
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": CACHE_REDIS_URL,
+        "KEY_PREFIX": "interntrack",
     }
 }
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
+FORMS_URLFIELD_ASSUME_HTTPS = True
 MESSAGE_TAGS = {message_constants.ERROR: "danger"}
