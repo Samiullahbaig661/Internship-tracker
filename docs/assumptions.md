@@ -33,3 +33,9 @@
 - Placed students is the number of distinct students with at least one SELECTED application, across all postings.
 - The audit log viewer is officer-only and read-only. The AuditLog model already forbids edits and deletes.
 - Dashboards use aggregate queries so the query count does not grow with the amount of data. Tests enforce this.
+
+## Phase 8a: hardening, demo seed and security tests
+
+- The Django cache is a shared Redis database (DB 1 by default via `CACHE_REDIS_URL`) separate from the Channels database (DB 0), so `cache.clear()` in tests and ops never touches live socket state. Tests override it with locmem so no Redis server is needed.
+- `seed_demo` builds every record through the real service functions, so audit events, status history and notifications are genuine. It uses a published password (`InternTrack#Demo2026`) and refuses to run when `DEBUG` is off unless `--force` is passed; it is idempotent and does nothing if the demo officer already exists.
+- Production HTTPS flags are env-driven (`DJANGO_HTTPS`) so the Docker demo can run prod settings over plain http://localhost; real deployments set `DJANGO_HTTPS=1`.
