@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="h3 mb-3">Audit log</h1>
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">{{ form.action }}</div>
+    <div class="col-md-3">{{ form.actor }}</div>
+    <div class="col-md-2">{{ form.role }}</div>
+    <div class="col-md-2">{{ form.date_from }}</div>
+    <div class="col-md-2">{{ form.date_to }}</div>
+    <div class="col-12 d-flex gap-2">
+      <button class="btn btn-primary">Filter</button>
+      <a class="btn btn-outline-secondary" href="{% url 'audit:log_list' %}">Reset</a>
+    </div>
+    {% for errors in form.errors.values %}{% for e in errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}{% endfor %}
+  </form>
+  <div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead><tr><th>When</th><th>Action</th><th>Actor</th><th>Role</th><th>Target</th><th>Details</th><th>IP</th></tr></thead>
+    <tbody>
+    {% for e in page %}
+      <tr>
+        <td class="text-nowrap">{{ e.created_at|date:"d M Y H:i:s" }}</td>
+        <td>{{ e.action }}</td><td>{{ e.actor.email|default:"-" }}</td><td>{{ e.actor_role|default:"-" }}</td>
+        <td>{% if e.target_type %}{{ e.target_type }} #{{ e.target_id }}{% else %}-{% endif %}</td>
+        <td class="small text-muted">{{ e.metadata|truncatechars:120 }}</td>
+        <td>{{ e.ip_address|default:"-" }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="7" class="text-muted">No events match.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% include "postings/_pager.html" %}
+</div>
+{% endblock %}
