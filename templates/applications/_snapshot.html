@@ -1,0 +1,13 @@
+<dl class="row">
+  <dt class="col-sm-3">Student</dt><dd class="col-sm-9">{{ application.snapshot.full_name }} ({{ application.snapshot.student_id }})</dd>
+  <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ application.snapshot.email }}</dd>
+  <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ application.snapshot.phone }}</dd>
+  <dt class="col-sm-3">Program</dt><dd class="col-sm-9">{{ application.snapshot.degree_program }}, semester {{ application.snapshot.semester }}</dd>
+  <dt class="col-sm-3">CGPA</dt><dd class="col-sm-9">{{ application.snapshot.cgpa|default:"-" }}</dd>
+  <dt class="col-sm-3">Skills</dt><dd class="col-sm-9">{{ application.snapshot.skills|join:", "|default:"-" }}</dd>
+  <dt class="col-sm-3">Bio</dt><dd class="col-sm-9">{{ application.snapshot.bio|default:"-"|linebreaksbr }}</dd>
+  <dt class="col-sm-3">CV</dt>
+  <dd class="col-sm-9">v{{ application.snapshot.cv.version_number }}, {{ application.snapshot.cv.original_filename }}
+    <a class="btn btn-sm btn-outline-secondary ms-2" href="{% url 'cv_download' application.cv_version_id %}">Download</a></dd>
+  <dt class="col-sm-3">Cover note</dt><dd class="col-sm-9">{{ application.cover_note|default:"-"|linebreaksbr }}</dd>
+</dl>

@@ -5,5 +5,20 @@
   <a class="small" href="{% url 'postings:browse' %}">&larr; All internships</a>
   <h1 class="h3 mt-2">{{ posting.title }}</h1>
   {% include "postings/_facts.html" %}
+  {% if application %}
+    <div class="alert alert-info">You applied on {{ application.applied_at|date:"d M Y" }}. Status: {{ application.get_status_display }}.
+      <a href="{% url 'applications:student_application_detail' application.pk %}">View application</a></div>
+  {% elif missing %}
+    <div class="alert alert-warning">Complete your profile before applying: {{ missing|join:", " }}.
+      <a href="{% url 'student_profile' %}">Open profile</a></div>
+  {% else %}
+    <form method="post" action="{% url 'applications:apply' posting.pk %}" class="mt-3">
+      {% csrf_token %}
+      <label class="form-label" for="{{ apply_form.cover_note.id_for_label }}">Cover note (optional)</label>
+      {{ apply_form.cover_note }}
+      <div class="form-text mb-2">Your current profile and CV version are saved with this application and cannot be changed afterwards.</div>
+      <button class="btn btn-gold">Apply</button>
+    </form>
+  {% endif %}
 </div>
 {% endblock %}

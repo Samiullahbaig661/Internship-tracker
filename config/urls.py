@@ -10,6 +10,7 @@ urlpatterns = [
     path("", include("apps.students.urls")),
     path("", include("apps.employers.urls")),
     path("", include("apps.postings.urls")),
+    path("", include("apps.applications.urls")),
 ]
 
 handler403 = "apps.accounts.views.forbidden"

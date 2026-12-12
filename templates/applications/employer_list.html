@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Applicants{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <a class="small" href="{% url 'postings:employer_posting_detail' posting.pk %}">&larr; {{ posting.title }}</a>
+  <h1 class="h3 mt-2">Applicants <span class="text-muted fs-6">{{ filled }} of {{ posting.positions }} positions filled</span></h1>
+  <div class="btn-group mb-3 flex-wrap">
+    <a class="btn btn-sm {% if not status %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?">All</a>
+    {% for value, label in statuses %}
+      <a class="btn btn-sm {% if value == status %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?status={{ value }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+  <table class="table table-hover align-middle">
+    <thead><tr><th>Student</th><th>Program</th><th>Applied</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for a in page %}
+      <tr>
+        <td>{{ a.snapshot.full_name }} ({{ a.snapshot.student_id }})</td>
+        <td>{{ a.snapshot.degree_program }}</td><td>{{ a.applied_at|date:"d M Y" }}</td>
+        <td>{% include "applications/_badge.html" with status=a.status label=a.get_status_display %}</td>
+        <td><a class="btn btn-sm btn-outline-secondary" href="{% url 'applications:employer_application_detail' a.pk %}">Review</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="text-muted">No applicants in this view.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% include "postings/_pager.html" with querystring="status="|add:status %}
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Review application{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 800px;">
+  <a class="small" href="{% url 'applications:employer_posting_applications' application.posting_id %}">&larr; Applicants</a>
+  <h1 class="h3 mt-2">{{ application.snapshot.full_name }}
+    {% include "applications/_badge.html" with status=application.status label=application.get_status_display %}</h1>
+  <p class="text-muted">{{ application.posting.title }} · applied {{ application.applied_at|date:"d M Y, H:i" }}</p>
+  {% include "applications/_interview.html" %}
+  {% include "applications/_snapshot.html" %}
+  {% if actions %}
+    <form method="post" action="{% url 'applications:employer_application_status' application.pk %}" class="mb-4">
+      {% csrf_token %}
+      <input class="form-control mb-2" name="note" maxlength="500" placeholder="Optional note for the history">
+      {% for value, label in actions %}
+        <button name="to_status" value="{{ value }}" class="btn btn-sm {% if value == 'REJECTED' %}btn-outline-danger{% elif value == 'SELECTED' %}btn-success{% else %}btn-outline-primary{% endif %}">{{ label }}</button>
+      {% endfor %}
+    </form>
+  {% endif %}
+  {% if can_schedule %}
+    <h2 class="h6">{% if interview %}Reschedule interview{% else %}Schedule interview{% endif %}</h2>
+    <form method="post" action="{% url 'applications:employer_application_interview' application.pk %}" class="mb-4">
+      {% csrf_token %}
+      {% for field in interview_form %}
+        <div class="mb-2"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>
+      {% endfor %}
+      <button class="btn btn-primary btn-sm">Save interview</button>
+    </form>
+  {% endif %}
+  {% include "applications/_history.html" %}
+</div>
+{% endblock %}

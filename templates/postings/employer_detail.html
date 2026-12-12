@@ -8,6 +8,7 @@
   {% if posting.status == "PENDING_APPROVAL" %}<div class="alert alert-warning">Waiting for officer review. Students cannot see it yet.</div>{% endif %}
   {% include "postings/_facts.html" %}
   <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-outline-primary" href="{% url 'applications:employer_posting_applications' posting.pk %}">Applicants</a>
     {% if posting.status != "CLOSED" %}
       <a class="btn btn-outline-primary" href="{% url 'postings:employer_posting_edit' posting.pk %}">Edit</a>
     {% endif %}
