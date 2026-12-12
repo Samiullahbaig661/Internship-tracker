@@ -108,9 +108,19 @@ def profile_is_complete(profile):
 
 
 def can_view_cv(user, cv):
-    """Single permission gate for CV access. Phase 5 adds the employer branch here."""
+    """Single permission gate for CV access."""
     if not user.is_authenticated:
         return False
     if cv.profile.user_id == user.pk:
         return True
-    return user.role == user.Role.OFFICER
+    if user.role == user.Role.OFFICER:
+        return True
+    if user.role == user.Role.EMPLOYER:
+        from apps.applications.models import Application
+
+        return (
+            Application.objects.filter(cv_version=cv, posting__company__owner=user)
+            .exclude(status=Application.Status.WITHDRAWN)
+            .exists()
+        )
+    return False

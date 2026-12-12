@@ -5,9 +5,13 @@ from django.views.decorators.http import require_POST
 
 from apps.accounts.models import User
 from apps.accounts.permissions import require_role
+from apps.applications.forms import ApplyForm
+from apps.applications.models import Application
 from apps.core.exceptions import InvalidTransition
 from apps.employers.forms import RejectionForm
 from apps.employers.permissions import require_approved_company
+from apps.students.models import StudentProfile
+from apps.students.services import profile_missing_items
 
 from . import services
 from .forms import PostingForm, SearchForm
@@ -205,4 +209,20 @@ def posting_detail(request, pk):
         .prefetch_related("required_skills"),
         pk=pk,
     )
-    return render(request, "postings/student_detail.html", {"posting": posting})
+    profile = StudentProfile.objects.filter(user=request.user).first()
+    application = (
+        Application.objects.filter(student=profile, posting=posting).first()
+        if profile
+        else None
+    )
+    missing = profile_missing_items(profile) if profile else ["a student profile"]
+    return render(
+        request,
+        "postings/student_detail.html",
+        {
+            "posting": posting,
+            "application": application,
+            "missing": missing,
+            "apply_form": ApplyForm(),
+        },
+    )

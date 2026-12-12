@@ -60,6 +60,16 @@ def update_posting(posting_id, owner, data, skill_names, request=None):
     posting = _owned(posting_id, owner)
     if posting.status == Posting.Status.CLOSED:
         raise InvalidTransition("Closed postings cannot be edited.")
+    if "positions" in data and data["positions"] != posting.positions:
+        from apps.applications.models import Application
+
+        selected = Application.objects.filter(
+            posting=posting, status=Application.Status.SELECTED
+        ).count()
+        if data["positions"] < selected:
+            raise InvalidTransition(
+                f"{selected} applicants are already selected; positions cannot be fewer."
+            )
     old_skills = set(posting.required_skills.values_list("name", flat=True))
     changed = [
         f for f in SUBSTANTIVE_FIELDS if f in data and getattr(posting, f) != data[f]
