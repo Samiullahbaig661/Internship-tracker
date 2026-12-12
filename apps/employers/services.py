@@ -72,7 +72,9 @@ def resubmit_company(company_id, owner, cleaned_data, request=None):
     if company.owner_id != owner.pk:
         raise InvalidTransition("You can only resubmit your own company.")
     if company.approval_status != Company.ApprovalStatus.REJECTED:
-        raise InvalidTransition("Only rejected companies can be edited and resubmitted.")
+        raise InvalidTransition(
+            "Only rejected companies can be edited and resubmitted."
+        )
     for field, value in cleaned_data.items():
         setattr(company, field, value)
     company.approval_status = Company.ApprovalStatus.PENDING

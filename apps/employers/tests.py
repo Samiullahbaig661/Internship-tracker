@@ -110,7 +110,9 @@ def test_approve_is_post_only(client, officer):
     c = make_company()
     client.force_login(officer)
     assert (
-        client.get(reverse("employers:officer_company_approve", args=[c.pk])).status_code
+        client.get(
+            reverse("employers:officer_company_approve", args=[c.pk])
+        ).status_code
         == 405
     )
 
@@ -118,9 +120,7 @@ def test_approve_is_post_only(client, officer):
 def test_list_filters_by_status(client, officer):
     make_company()
     client.force_login(officer)
-    resp = client.get(
-        reverse("employers:officer_company_list"), {"status": "APPROVED"}
-    )
+    resp = client.get(reverse("employers:officer_company_list"), {"status": "APPROVED"})
     assert resp.status_code == 200
     assert len(resp.context["page"]) == 0
 
