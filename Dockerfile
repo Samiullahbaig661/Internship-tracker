@@ -12,7 +12,7 @@ COPY --from=builder /install /usr/local
 COPY . .
 RUN pip install --no-cache-dir -r requirements/dev.txt
 RUN python manage.py collectstatic --noinput
-RUN addgroup --system app && adduser --system --ingroup app app && mkdir -p /app/media /app/staticfiles && chown -R app:app /app
+RUN addgroup --system app && adduser --system --ingroup app app && mkdir -p /app/media /app/private_media /app/staticfiles && chown -R app:app /app
 USER app
 EXPOSE 8000
 CMD ["sh", "-c", "until nc -z db 5432; do echo 'Waiting for database'; sleep 1; done; python manage.py migrate --noinput && daphne -b 0.0.0.0 -p 8000 config.asgi:application"]
