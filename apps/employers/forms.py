@@ -21,5 +21,6 @@ class CompanyForm(forms.ModelForm):
 class RejectionForm(forms.Form):
     reason = forms.CharField(
         min_length=10,
-        widget=forms.Textarea(attrs={"class": "form-control", "rows": 3}),
+        max_length=500,
+        widget=forms.Textarea(attrs={"rows": 3, "class": "form-control"}),
     )
