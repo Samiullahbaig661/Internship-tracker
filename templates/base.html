@@ -35,6 +35,12 @@
                 <li class="nav-item"><a class="nav-link" href="{% url 'applications:student_application_list' %}">My applications</a></li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'student_profile' %}">Profile</a></li>
               {% endif %}
+              <li class="nav-item">
+                <a class="nav-link position-relative" href="{% url 'notifications:list' %}" aria-label="Notifications">
+                  <i class="bi bi-bell"></i>
+                  <span id="notif-badge" class="badge rounded-pill text-bg-danger{% if not unread_notification_count %} d-none{% endif %}" data-count="{{ unread_notification_count|default:0 }}">{{ unread_notification_count|default:0 }}</span>
+                </a>
+              </li>
               <li class="nav-item"><span class="navbar-text small">{{ user.full_name }}</span></li>
               <li class="nav-item">
                 <form method="post" action="{% url 'logout' %}" class="d-inline">
@@ -71,7 +77,9 @@
         <span>Connecting students with meaningful opportunities.</span>
       </div>
     </footer>
+    {% if user.is_authenticated %}<div class="toast-container position-fixed bottom-0 end-0 p-3" id="notif-toasts"></div>{% endif %}
     <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+    {% if user.is_authenticated %}<script src="{% static 'js/notifications.js' %}"></script>{% endif %}
     {% block extra_js %}{% endblock %}
   </body>
 </html>
