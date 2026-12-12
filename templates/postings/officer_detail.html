@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ posting.title }}{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 800px;">
+  <a class="small" href="{% url 'postings:officer_posting_list' %}">&larr; Posting review</a>
+  <h1 class="h3 mt-2">{{ posting.title }} <span class="badge text-bg-secondary fs-6">{{ posting.get_status_display }}</span></h1>
+  {% include "postings/_facts.html" %}
+  {% if posting.status == "PENDING_APPROVAL" %}
+    <form method="post" action="{% url 'postings:officer_posting_approve' posting.pk %}" class="mb-3">{% csrf_token %}<button class="btn btn-success">Approve</button></form>
+    <form method="post" action="{% url 'postings:officer_posting_reject' posting.pk %}">
+      {% csrf_token %}
+      <label class="form-label" for="id_reason">Rejection reason</label>
+      {{ reject_form.reason }}
+      <button class="btn btn-outline-danger mt-2">Reject</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+<dl class="row">
+  <dt class="col-sm-3">Company</dt><dd class="col-sm-9">{{ posting.company.name }}</dd>
+  <dt class="col-sm-3">Location</dt><dd class="col-sm-9">{{ posting.location }} ({{ posting.get_work_mode_display }})</dd>
+  <dt class="col-sm-3">Duration</dt><dd class="col-sm-9">{{ posting.duration_weeks }} weeks</dd>
+  <dt class="col-sm-3">Stipend</dt><dd class="col-sm-9">{% if posting.stipend %}PKR {{ posting.stipend }} / month{% else %}Unpaid / not stated{% endif %}</dd>
+  <dt class="col-sm-3">Positions</dt><dd class="col-sm-9">{{ posting.positions }}</dd>
+  <dt class="col-sm-3">Deadline</dt><dd class="col-sm-9">{{ posting.deadline|date:"d M Y, H:i" }}</dd>
+  <dt class="col-sm-3">Skills</dt>
+  <dd class="col-sm-9">{% for s in posting.required_skills.all %}<span class="badge text-bg-light border me-1">{{ s.name }}</span>{% empty %}-{% endfor %}</dd>
+  <dt class="col-sm-3">Description</dt><dd class="col-sm-9">{{ posting.description|linebreaksbr }}</dd>
+</dl>

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Internships{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="h3 mb-3">Open internships</h1>
+  <form method="get" class="row g-2 mb-4">
+    <div class="col-md-4">{{ form.q }}</div>
+    <div class="col-md-3">{{ form.location }}</div>
+    <div class="col-md-2">{{ form.work_mode }}</div>
+    <div class="col-md-2">{{ form.skill }}</div>
+    <div class="col-md-1 d-grid"><button class="btn btn-primary">Go</button></div>
+  </form>
+  {% for p in page %}
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h5"><a href="{% url 'postings:posting_detail' p.pk %}">{{ p.title }}</a></h2>
+      <div class="text-muted small mb-2">{{ p.company.name }} · {{ p.location }} · {{ p.get_work_mode_display }} · apply by {{ p.deadline|date:"d M Y, H:i" }}</div>
+      {% for s in p.required_skills.all %}<span class="badge text-bg-light border me-1">{{ s.name }}</span>{% endfor %}
+    </div></div>
+  {% empty %}
+    <p class="text-muted">No internships match your search.</p>
+  {% endfor %}
+  {% include "postings/_pager.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ posting.title }}{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 800px;">
+  <a class="small" href="{% url 'postings:employer_posting_list' %}">&larr; My postings</a>
+  <h1 class="h3 mt-2">{{ posting.title }} <span class="badge text-bg-secondary fs-6">{{ posting.get_status_display }}</span></h1>
+  {% if posting.status == "REJECTED" %}<div class="alert alert-danger">Rejected: {{ posting.rejection_reason }}</div>{% endif %}
+  {% if posting.status == "PENDING_APPROVAL" %}<div class="alert alert-warning">Waiting for officer review. Students cannot see it yet.</div>{% endif %}
+  {% include "postings/_facts.html" %}
+  <div class="d-flex gap-2 flex-wrap">
+    {% if posting.status != "CLOSED" %}
+      <a class="btn btn-outline-primary" href="{% url 'postings:employer_posting_edit' posting.pk %}">Edit</a>
+    {% endif %}
+    {% if posting.status == "DRAFT" or posting.status == "REJECTED" %}
+      <form method="post" action="{% url 'postings:employer_posting_submit' posting.pk %}">{% csrf_token %}<button class="btn btn-primary">Submit for approval</button></form>
+    {% endif %}
+    {% if posting.status != "CLOSED" %}
+      <form method="post" action="{% url 'postings:employer_posting_close' posting.pk %}">{% csrf_token %}<button class="btn btn-outline-danger">Close posting</button></form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

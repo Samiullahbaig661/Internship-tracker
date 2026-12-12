@@ -25,10 +25,13 @@
               {% if user.role == "OFFICER" %}
                 <li class="nav-item"><a class="nav-link" href="{% url 'officer_dashboard' %}">Home</a></li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'employers:officer_company_list' %}">Companies</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'postings:officer_posting_list' %}">Postings</a></li>
               {% elif user.role == "EMPLOYER" %}
                 <li class="nav-item"><a class="nav-link" href="{% url 'employer_dashboard' %}">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'postings:employer_posting_list' %}">Postings</a></li>
               {% else %}
                 <li class="nav-item"><a class="nav-link" href="{% url 'student_dashboard' %}">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'postings:browse' %}">Internships</a></li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'student_profile' %}">Profile</a></li>
               {% endif %}
               <li class="nav-item"><span class="navbar-text small">{{ user.full_name }}</span></li>
