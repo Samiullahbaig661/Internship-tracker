@@ -1,5 +1,73 @@
 {% load static %}<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="InternTrack helps students and employers manage internship applications."><title>{% block title %}InternTrack{% endblock %}</title>
-<link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet"><link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet"><link href="{% static 'css/theme.css' %}" rel="stylesheet"></head>
-<body><header class="public-nav"><nav class="container navbar navbar-expand-lg" aria-label="Main navigation"><a class="navbar-brand brand" href="/" aria-label="InternTrack home"><span class="brand-mark" aria-hidden="true"></span>InternTrack</a><button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button><div class="collapse navbar-collapse" id="mainNav"><div class="navbar-nav ms-auto align-items-lg-center gap-lg-2"><a class="nav-link active" href="/">Home</a><a class="nav-link" href="#how-it-works">How it works</a><a class="btn btn-outline-navy" href="/login/">Log in</a><a class="btn btn-gold" href="/register/">Create account</a></div></div></nav></header>
-<main>{% block content %}{% endblock %}</main><footer class="site-footer"><div class="container d-flex flex-column flex-md-row justify-content-between gap-2"><span><strong>InternTrack</strong> · University Internship Application Tracker</span><span>Connecting students with meaningful opportunities.</span></div></footer><script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="InternTrack helps students and employers manage internship applications.">
+    <title>{% block title %}InternTrack{% endblock %}</title>
+    <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/theme.css' %}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+  </head>
+  <body>
+    <header class="public-nav">
+      <nav class="container navbar navbar-expand-lg" aria-label="Main navigation">
+        <a class="navbar-brand brand" href="/" aria-label="InternTrack home">
+          <span class="brand-mark" aria-hidden="true"></span>InternTrack
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+            {% if user.is_authenticated %}
+              {% if user.role == "OFFICER" %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'officer_dashboard' %}">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'employers:officer_company_list' %}">Companies</a></li>
+              {% elif user.role == "EMPLOYER" %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'employer_dashboard' %}">Home</a></li>
+              {% else %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'student_dashboard' %}">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'student_profile' %}">Profile</a></li>
+              {% endif %}
+              <li class="nav-item"><span class="navbar-text small">{{ user.full_name }}</span></li>
+              <li class="nav-item">
+                <form method="post" action="{% url 'logout' %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-secondary btn-sm">Log out</button>
+                </form>
+              </li>
+            {% else %}
+              <li class="nav-item"><a class="nav-link active" href="/">Home</a></li>
+              <li class="nav-item"><a class="nav-link" href="#how-it-works">How it works</a></li>
+              <li class="nav-item"><a class="btn btn-outline-navy" href="/login/">Log in</a></li>
+              <li class="nav-item"><a class="btn btn-gold" href="/register/">Create account</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </nav>
+    </header>
+    <main>
+      {% if messages %}
+        <div class="container mt-3">
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+      <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+        <span><strong>InternTrack</strong> · University Internship Application Tracker</span>
+        <span>Connecting students with meaningful opportunities.</span>
+      </div>
+    </footer>
+    <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

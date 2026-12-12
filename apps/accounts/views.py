@@ -19,6 +19,7 @@ from apps.accounts.models import User
 from apps.accounts.permissions import require_role
 from apps.accounts.services import (
     clear_login_failures,
+    home_url_for,
     login_is_locked,
     record_login_failure,
 )
@@ -31,17 +32,9 @@ def _email_fingerprint(email):
     return hashlib.sha256(email.casefold().encode()).hexdigest()
 
 
-def _role_url(user):
-    if user.role == User.Role.STUDENT:
-        return "/student/profile/"
-    if user.role == User.Role.EMPLOYER:
-        return "/employer/pending/"
-    return "/officer/"
-
-
 def register_student(request):
     if request.user.is_authenticated:
-        return redirect(_role_url(request.user))
+        return redirect(home_url_for(request.user))
     form = StudentRegistrationForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save_user()
@@ -58,7 +51,7 @@ def register_student(request):
 
 def register_employer(request):
     if request.user.is_authenticated:
-        return redirect(_role_url(request.user))
+        return redirect(home_url_for(request.user))
     form = EmployerRegistrationForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save_user()
@@ -76,7 +69,7 @@ def register_employer(request):
 
 def login_view(request):
     if request.user.is_authenticated:
-        return redirect(_role_url(request.user))
+        return redirect(home_url_for(request.user))
     form = EmailLoginForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         email = form.cleaned_data["email"].strip().lower()
@@ -126,7 +119,7 @@ def login_view(request):
                         require_https=request.is_secure(),
                     ):
                         return HttpResponseRedirect(requested)
-                    return redirect(_role_url(user))
+                    return redirect(home_url_for(user))
     return render(request, "accounts/login.html", {"form": form})
 
 
@@ -175,13 +168,16 @@ def officer_home(request):
     return render(
         request,
         "accounts/phase_placeholder.html",
-        {"title": "Placement office dashboard"},
+        {
+            "title": "Placement office dashboard",
+            "show_company_review_link": True,
+        },
     )
 
 
 def registration_options(request):
     if request.user.is_authenticated:
-        return redirect(_role_url(request.user))
+        return redirect(home_url_for(request.user))
     return render(request, "accounts/register_options.html")
 
 

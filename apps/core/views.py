@@ -1,14 +1,9 @@
 from django.shortcuts import redirect, render
 
-from apps.accounts.models import User
+from apps.accounts.services import home_url_for
 
 
 def home(request):
     if request.user.is_authenticated:
-        destinations = {
-            User.Role.STUDENT: "student_profile",
-            User.Role.EMPLOYER: "employer_pending",
-            User.Role.OFFICER: "officer_dashboard",
-        }
-        return redirect(destinations.get(request.user.role, "home"))
+        return redirect(home_url_for(request.user))
     return render(request, "home.html")
