@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 760px;">
+  <h1 class="h3 mb-1">My profile</h1>
+  <p class="text-muted">Student ID {{ profile.student_id }}</p>
+
+  {% if missing %}
+    <div class="alert alert-warning">
+      Complete your profile before applying. Still needed: {{ missing|join:", " }}.
+    </div>
+  {% else %}
+    <div class="alert alert-success">Your profile is complete. You can apply to internships.</div>
+  {% endif %}
+
+  <form method="post" novalidate class="mb-5">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+        {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+    <button class="btn btn-primary">Save profile</button>
+  </form>
+
+  <h2 class="h5">CV versions</h2>
+  <form method="post" action="{% url 'cv_upload' %}" enctype="multipart/form-data" class="row g-2 mb-3">
+    {% csrf_token %}
+    <div class="col-sm-8">{{ cv_form.file }}</div>
+    <div class="col-sm-4"><button class="btn btn-outline-primary w-100">Upload new version</button></div>
+    <div class="form-text">PDF only, up to 5 MB. Each upload creates a new version.</div>
+  </form>
+  <table class="table table-sm align-middle">
+    <thead><tr><th>Version</th><th>File</th><th>Uploaded</th><th></th></tr></thead>
+    <tbody>
+    {% for cv in cv_versions %}
+      <tr>
+        <td>v{{ cv.version_number }}{% if forloop.first %} <span class="badge text-bg-success">current</span>{% endif %}</td>
+        <td>{{ cv.original_filename }}</td>
+        <td>{{ cv.uploaded_at|date:"d M Y H:i" }}</td>
+        <td><a class="btn btn-sm btn-outline-secondary" href="{% url 'cv_download' cv.pk %}">Download</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" class="text-muted">No CV uploaded yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

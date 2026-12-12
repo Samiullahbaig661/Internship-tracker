@@ -133,13 +133,6 @@ class AccountPasswordChangeView(PasswordChangeView):
     success_url = reverse_lazy("password_change_done")
 
 
-@require_role(User.Role.STUDENT)
-def student_profile_placeholder(request):
-    return render(
-        request, "accounts/phase_placeholder.html", {"title": "Complete your profile"}
-    )
-
-
 @require_role(User.Role.EMPLOYER)
 def employer_pending(request):
     return render(
