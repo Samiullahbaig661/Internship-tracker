@@ -174,13 +174,17 @@ def test_other_employer_cannot_manage():
 def test_open_deadline_boundary():
     c = make_company()
     p = make_posting(c, status=Posting.Status.APPROVED)
-    open_qs = Posting.objects.open().filter(pk=p.pk)
+
+    def is_open():
+        # open() reads the clock when the queryset is built, so build it inside the freeze
+        return Posting.objects.open().filter(pk=p.pk).exists()
+
     with freeze_time(p.deadline - timedelta(seconds=1)):
-        assert open_qs.exists()
+        assert is_open()
     with freeze_time(p.deadline):
-        assert not open_qs.exists()
+        assert not is_open()
     with freeze_time(p.deadline + timedelta(seconds=1)):
-        assert not open_qs.exists()
+        assert not is_open()
 
 
 def test_search_filters_and_only_open_results():
