@@ -4,7 +4,7 @@ InternTrack is a university internship application tracker for students, employe
 
 The project is being built in phases for SEN-311 Software Construction, Bahria University Karachi (Fall 2026). This README will be kept aligned with the implementation as each phase lands.
 
-Current progress: phases 0 to 7 are implemented — accounts and permissions, student profiles and CVs, employer approval, postings, applications and review workflow, notifications over WebSockets, dashboards and audit viewer. Demo seeding and the final hardening pass are next.
+Current progress: phases 0 to 8a are complete — accounts and permissions, student profiles and CVs, employer approval, postings, applications and review workflow, notifications over WebSockets, dashboards and audit viewer, demo seeding, hardening and the security checklist. Remaining work is the project report and viva preparation.
 
 ## Features in scope
 
@@ -118,7 +118,19 @@ Copy `.env.example` to `.env` for local configuration. Secrets are supplied thro
 
 ## Project phases
 
-Implementation follows the build plan's sequence: scaffold; accounts and permissions; student profiles and CVs; employer approval; postings; applications; review workflow; notifications; dashboards and audit; hardening; refactoring; DevOps; and final documentation/evidence. Each phase is intended to finish with its acceptance criteria and a focused commit.
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 0 | Scaffold, Docker, CI, settings | Done |
+| 1 | Accounts, roles, permissions, login lockout | Done |
+| 2 | Student profiles and versioned CVs | Done |
+| 3 | Employer registration and officer approval | Done |
+| 4 | Postings, approval workflow, search | Done |
+| 5 | Applications, snapshots, status workflow, interviews | Done |
+| 6 | Notifications and WebSockets | Done |
+| 7 | Dashboards, placement summary, audit viewer | Done |
+| 8a | Demo seeding, hardening, security tests | Done |
+| 8b | Project report and proposal alignment | In progress |
+| 8c | Viva preparation | Pending |
 
 ## Repository notes
 
