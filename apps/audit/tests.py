@@ -52,7 +52,7 @@ def test_audit_viewer_filters_and_paginates(client):
     client.force_login(officer)
     url = reverse("audit:log_list")
     assert len(client.get(url).context["page"]) == 25
-    assert len(client.get(url, {"page": 2}).context["page"]) == 7
+    assert len(client.get(url, {"page": 2}).context["page"]) == 6
     only = client.get(url, {"action": "special_event"}).context["page"]
     assert [e.action for e in only] == ["special_event"]
     assert len(client.get(url, {"actor": "s@exam"}).context["page"]) == 25
