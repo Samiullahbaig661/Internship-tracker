@@ -4,7 +4,7 @@ InternTrack is a university internship application tracker for students, employe
 
 The project is being built in phases for SEN-311 Software Construction, Bahria University Karachi (Fall 2026). This README will be kept aligned with the implementation as each phase lands.
 
-Current progress: Phase 0 is committed. Phase 1 provides email-based accounts, student and employer registration, company approval status, officer account creation, role checks, and login lockout. Student profiles, postings, and the remaining workflow are being added in later phases.
+Current progress: phases 0 to 7 are implemented — accounts and permissions, student profiles and CVs, employer approval, postings, applications and review workflow, notifications over WebSockets, dashboards and audit viewer. Demo seeding and the final hardening pass are next.
 
 ## Features in scope
 

@@ -25,3 +25,11 @@
 - One socket group per user (`user_<id>`). Only the owner can listen. Anonymous connections are rejected (close code 4401), and the origin header is validated.
 - Notification links are stored only as internal paths (starting with `/`); anything else is dropped.
 - The socket is server-to-client only. Marking as read happens over normal HTTP.
+
+## Phase 7: dashboards, placement summary and audit viewer
+
+- Dashboards are read-only summaries: they never change state, and every query is scoped to the acting user (a student sees only their own applications, an employer only their own company's postings).
+- Fill rate is computed over postings that are APPROVED or CLOSED only: selected applicants on those postings divided by their total positions. Draft, pending and rejected postings are excluded so the rate can never pass 100%.
+- Placed students is the number of distinct students with at least one SELECTED application, across all postings.
+- The audit log viewer is officer-only and read-only. The AuditLog model already forbids edits and deletes.
+- Dashboards use aggregate queries so the query count does not grow with the amount of data. Tests enforce this.
