@@ -21,8 +21,5 @@ urlpatterns = [
         ),
         name="password_change_done",
     ),
-    path("student/", views.student_home, name="student_dashboard"),
-    path("employer/", views.employer_home, name="employer_dashboard"),
     path("employer/pending/", views.employer_pending, name="employer_pending"),
-    path("officer/", views.officer_home, name="officer_dashboard"),
 ]

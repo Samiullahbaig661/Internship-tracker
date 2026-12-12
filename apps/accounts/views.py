@@ -150,32 +150,6 @@ def employer_pending(request):
     )
 
 
-@require_role(User.Role.STUDENT)
-def student_home(request):
-    return render(
-        request, "accounts/phase_placeholder.html", {"title": "Student dashboard"}
-    )
-
-
-@require_role(User.Role.EMPLOYER)
-def employer_home(request):
-    return render(
-        request, "accounts/phase_placeholder.html", {"title": "Employer dashboard"}
-    )
-
-
-@require_role(User.Role.OFFICER)
-def officer_home(request):
-    return render(
-        request,
-        "accounts/phase_placeholder.html",
-        {
-            "title": "Placement office dashboard",
-            "show_company_review_link": True,
-        },
-    )
-
-
 def registration_options(request):
     if request.user.is_authenticated:
         return redirect(home_url_for(request.user))

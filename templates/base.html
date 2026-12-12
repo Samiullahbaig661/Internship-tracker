@@ -26,6 +26,8 @@
                 <li class="nav-item"><a class="nav-link" href="{% url 'officer_dashboard' %}">Home</a></li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'employers:officer_company_list' %}">Companies</a></li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'postings:officer_posting_list' %}">Postings</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'placement_summary' %}">Placement</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'audit:log_list' %}">Audit</a></li>
               {% elif user.role == "EMPLOYER" %}
                 <li class="nav-item"><a class="nav-link" href="{% url 'employer_dashboard' %}">Home</a></li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'postings:employer_posting_list' %}">Postings</a></li>
