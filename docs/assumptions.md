@@ -18,3 +18,10 @@
 - Selection is capped at `posting.positions` under a PostgreSQL row lock. Lock order is always posting first, then application. When the last position is filled the posting auto-closes.
 - Employers can review applicants even after a posting closes or its deadline passes.
 - An employer can view a CV only through a non-withdrawn application to one of their postings.
+
+## Phase 6: notifications and WebSockets
+
+- A notification is saved first, then pushed to the user's open WebSocket after the database transaction commits. A failed push never rolls back the business action; the user still sees the notification on the next page load.
+- One socket group per user (`user_<id>`). Only the owner can listen. Anonymous connections are rejected (close code 4401), and the origin header is validated.
+- Notification links are stored only as internal paths (starting with `/`); anything else is dropped.
+- The socket is server-to-client only. Marking as read happens over normal HTTP.

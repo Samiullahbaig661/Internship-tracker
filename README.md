@@ -97,13 +97,16 @@ The test suite is organized by unit, integration, permission, concurrency, bound
 
 ## WebSocket demonstration
 
-The browser client connects to the authenticated notification socket and displays persisted/live updates. The raw client will be available at `scripts/ws_client.py`; when implemented, run it with:
+Install the development requirements (includes `websockets`), start the stack, then run the raw client with a real account:
 
 ```sh
-python scripts/ws_client.py
+pip install -r requirements/dev.txt
+$env:WS_EMAIL = "student@example.edu"   # PowerShell; or pass --email/--password
+$env:WS_PASSWORD = "..."
+python scripts/ws_client.py --base http://localhost:8000
 ```
 
-It uses the demo account/session settings documented with the script and prints notifications received for that user. Notifications are persisted, so users can still see messages after reconnecting.
+The client logs in over HTTP, connects to `ws://localhost:8000/ws/notifications/`, and prints every notification as JSON. While it is connected, change an application status as the employer in a browser and watch the JSON appear in the terminal. Notifications are persisted, so anything missed while disconnected still appears on the `/notifications/` page.
 
 ## Configuration and security
 
