@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install ruff
+      - run: pip install ruff==0.14.3   # keep in sync with requirements/dev.txt
       - run: ruff check .
       - run: ruff format --check .
   test:
@@ -37,7 +37,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements/dev.txt
-      - run: pytest --cov=apps --cov-fail-under=80
+      - run: pytest --cov=apps --cov-report=term-missing --cov-fail-under=80
         env:
           DJANGO_SETTINGS_MODULE: config.settings.test
           POSTGRES_HOST: localhost
