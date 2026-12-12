@@ -4,6 +4,7 @@
 venv
 .env
 media
+private_media
 staticfiles
 __pycache__
 .pytest_cache

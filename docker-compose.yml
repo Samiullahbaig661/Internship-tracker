@@ -8,6 +8,7 @@ services:
       - "8000:8000"
     volumes:
       - media:/app/media
+      - private_media:/app/private_media
     depends_on:
       db:
         condition: service_healthy
@@ -36,3 +37,4 @@ services:
 volumes:
   pgdata:
   media:
+  private_media:
