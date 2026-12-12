@@ -26,6 +26,7 @@ INSTALLED_APPS = [
     "apps.employers",
     "apps.postings",
     "apps.applications",
+    "apps.notifications",
     "apps.audit",
 ]
 MIDDLEWARE = [
@@ -47,6 +48,7 @@ TEMPLATES = [
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
+                "apps.notifications.context_processors.unread_notifications",
                 "django.contrib.messages.context_processors.messages",
             ]
         },

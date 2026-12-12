@@ -5,6 +5,7 @@ __pycache__/
 .venv/
 venv/
 db.sqlite3
+config/settings/local_sqlite.py
 media/
 private_media/
 staticfiles/
