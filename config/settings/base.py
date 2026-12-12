@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     "apps.postings",
     "apps.applications",
     "apps.notifications",
+    "apps.dashboards",
     "apps.audit",
 ]
 MIDDLEWARE = [
