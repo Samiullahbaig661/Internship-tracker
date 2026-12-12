@@ -120,5 +120,4 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
-FORMS_URLFIELD_ASSUME_HTTPS = True
 MESSAGE_TAGS = {message_constants.ERROR: "danger"}

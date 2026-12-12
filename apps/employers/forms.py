@@ -4,6 +4,8 @@ from .models import Company
 
 
 class CompanyForm(forms.ModelForm):
+    website = forms.URLField(required=False, assume_scheme="https")
+
     class Meta:
         model = Company
         fields = [
