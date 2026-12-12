@@ -7,6 +7,7 @@ from apps.core.exceptions import InvalidTransition
 from .models import Company
 
 MIN_REASON_LENGTH = 10
+MAX_REASON_LENGTH = 500
 
 
 def _locked(company_id):
@@ -40,6 +41,10 @@ def reject_company(company_id, officer, reason, request=None):
     if len(reason) < MIN_REASON_LENGTH:
         raise InvalidTransition(
             f"A rejection reason of at least {MIN_REASON_LENGTH} characters is required."
+        )
+    if len(reason) > MAX_REASON_LENGTH:
+        raise InvalidTransition(
+            f"The reason must be {MAX_REASON_LENGTH} characters or fewer."
         )
     company = _locked(company_id)
     if company.approval_status != Company.ApprovalStatus.PENDING:

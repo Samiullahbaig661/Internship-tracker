@@ -64,6 +64,12 @@ def test_reject_requires_reason(officer):
     assert AuditLog.objects.filter(action="company_rejected").exists()
 
 
+def test_reject_reason_too_long(officer):
+    c = make_company()
+    with pytest.raises(InvalidTransition):
+        services.reject_company(c.pk, officer, "x" * 501)
+
+
 def test_resubmit_only_from_rejected_and_by_owner(officer):
     c = make_company(status=Company.ApprovalStatus.REJECTED)
     data = {
