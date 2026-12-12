@@ -331,3 +331,104 @@ def test_student_sees_only_open_postings(client):
     )
     resp = client.get(reverse("postings:browse"), {"q": "backend"})
     assert open_p in list(resp.context["page"])
+
+
+def edit_payload(**over):
+    base = {
+        "title": "Changed Title",
+        "description": "Build APIs.",
+        "location": "Karachi",
+        "work_mode": "HYBRID",
+        "duration_weeks": 8,
+        "stipend": 30000,
+        "positions": 2,
+        "deadline": dt_local(timezone.now() + timedelta(days=10)),
+        "skills_text": "python",
+    }
+    base.update(over)
+    return base
+
+
+def test_employer_pages_render(client):
+    c = make_company()
+    p = make_posting(c)
+    client.force_login(c.owner)
+    for name, args in [
+        ("postings:employer_posting_list", []),
+        ("postings:employer_posting_create", []),
+        ("postings:employer_posting_detail", [p.pk]),
+        ("postings:employer_posting_edit", [p.pk]),
+    ]:
+        assert client.get(reverse(name, args=args)).status_code == 200
+    resp = client.get(reverse("postings:employer_posting_list"), {"status": "DRAFT"})
+    assert resp.status_code == 200
+
+
+def test_employer_edit_view_sends_approved_posting_back_for_review(client):
+    c = make_company()
+    p = make_posting(c, status=Posting.Status.APPROVED)
+    client.force_login(c.owner)
+    resp = client.post(
+        reverse("postings:employer_posting_edit", args=[p.pk]), edit_payload()
+    )
+    assert resp.status_code == 302
+    p.refresh_from_db()
+    assert p.title == "Changed Title"
+    assert p.status == Posting.Status.PENDING_APPROVAL
+
+
+def test_employer_submit_and_close_views(client):
+    c = make_company()
+    p = make_posting(c)
+    client.force_login(c.owner)
+    client.post(reverse("postings:employer_posting_submit", args=[p.pk]))
+    p.refresh_from_db()
+    assert p.status == Posting.Status.PENDING_APPROVAL
+    client.post(reverse("postings:employer_posting_close", args=[p.pk]))
+    p.refresh_from_db()
+    assert p.status == Posting.Status.CLOSED
+
+
+def test_closed_posting_edit_redirects(client):
+    c = make_company()
+    p = make_posting(c, status=Posting.Status.CLOSED)
+    client.force_login(c.owner)
+    resp = client.get(reverse("postings:employer_posting_edit", args=[p.pk]))
+    assert resp.status_code == 302
+
+
+def test_officer_review_pages_and_reject_view(client, officer):
+    c = make_company()
+    p = make_posting(c, status=Posting.Status.PENDING_APPROVAL)
+    client.force_login(officer)
+    assert client.get(reverse("postings:officer_posting_list")).status_code == 200
+    assert (
+        client.get(
+            reverse("postings:officer_posting_list"), {"status": "APPROVED"}
+        ).status_code
+        == 200
+    )
+    assert (
+        client.get(reverse("postings:officer_posting_detail", args=[p.pk])).status_code
+        == 200
+    )
+    url = reverse("postings:officer_posting_reject", args=[p.pk])
+    client.post(url, {"reason": "short"})  # too short: nothing changes
+    p.refresh_from_db()
+    assert p.status == Posting.Status.PENDING_APPROVAL
+    client.post(url, {"reason": "Description is too vague to approve."})
+    p.refresh_from_db()
+    assert p.status == Posting.Status.REJECTED
+
+
+def test_browse_filters_via_view(client):
+    c = make_company()
+    make_posting(
+        c, status=Posting.Status.APPROVED, title="Remote Python", work_mode="REMOTE"
+    )
+    client.force_login(make_user("s@example.com", User.Role.STUDENT))
+    resp = client.get(
+        reverse("postings:browse"), {"work_mode": "REMOTE", "skill": "python"}
+    )
+    assert resp.status_code == 200
+    assert len(resp.context["page"]) == 1
