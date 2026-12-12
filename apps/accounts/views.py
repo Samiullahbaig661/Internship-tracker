@@ -6,7 +6,7 @@ from django.contrib.auth import authenticate, login
 from django.contrib.auth.views import LogoutView, PasswordChangeView
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from apps.accounts.forms import (
@@ -24,6 +24,7 @@ from apps.accounts.services import (
     record_login_failure,
 )
 from apps.audit.services import record_event
+from apps.notifications.services import notify_officers
 
 logger = logging.getLogger(__name__)
 
@@ -56,6 +57,13 @@ def register_employer(request):
     if request.method == "POST" and form.is_valid():
         user = form.save_user()
         record_event(request, "register", actor=user, target=user)
+        company = user.company
+        notify_officers(
+            "company_pending_review",
+            "New company registration",
+            f"{company.name} is awaiting review.",
+            reverse("employers:officer_company_detail", args=[company.pk]),
+        )
         login(request, user, backend="django.contrib.auth.backends.ModelBackend")
         messages.success(
             request,

@@ -1,8 +1,10 @@
 from django.db import transaction
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.audit.services import record_event
 from apps.core.exceptions import InvalidTransition
+from apps.notifications.services import notify, notify_officers
 
 from .models import Company
 
@@ -32,6 +34,13 @@ def approve_company(company_id, officer, request=None):
         ]
     )
     record_event(request, "company_approved", actor=officer, target=company)
+    notify(
+        company.owner,
+        "company_approved",
+        "Company approved",
+        f"{company.name} was approved. You can now create postings.",
+        reverse("employer_dashboard"),
+    )
     return company
 
 
@@ -68,6 +77,13 @@ def reject_company(company_id, officer, reason, request=None):
         target=company,
         metadata={"reason": reason},
     )
+    notify(
+        company.owner,
+        "company_rejected",
+        "Company registration rejected",
+        f"Reason: {reason}",
+        reverse("employer_pending"),
+    )
     return company
 
 
@@ -88,4 +104,10 @@ def resubmit_company(company_id, owner, cleaned_data, request=None):
     company.rejection_reason = ""
     company.save()
     record_event(request, "company_resubmitted", actor=owner, target=company)
+    notify_officers(
+        "company_pending_review",
+        "Company resubmitted",
+        f"{company.name} is awaiting review again.",
+        reverse("employers:officer_company_detail", args=[company.pk]),
+    )
     return company

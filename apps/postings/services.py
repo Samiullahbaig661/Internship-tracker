@@ -1,10 +1,12 @@
 from django.db import transaction
 from django.db.models import Q
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.audit.services import record_event
 from apps.core.exceptions import InvalidTransition
 from apps.employers.models import Company
+from apps.notifications.services import notify, notify_officers
 from apps.students.models import Skill
 
 from .models import Posting
@@ -100,6 +102,12 @@ def update_posting(posting_id, owner, data, skill_names, request=None):
             target=posting,
             metadata={"fields": changed},
         )
+        notify_officers(
+            "posting_pending_review",
+            "Posting needs re-approval",
+            f"{posting.title} ({posting.company.name})",
+            reverse("postings:officer_posting_detail", args=[posting.pk]),
+        )
     return posting
 
 
@@ -114,6 +122,12 @@ def submit_posting(posting_id, owner, request=None):
     posting.rejection_reason = ""
     posting.save(update_fields=["status", "rejection_reason", "updated_at"])
     record_event(request, "posting_submitted", actor=owner, target=posting)
+    notify_officers(
+        "posting_pending_review",
+        "Posting awaiting review",
+        f"{posting.title} ({posting.company.name})",
+        reverse("postings:officer_posting_detail", args=[posting.pk]),
+    )
     return posting
 
 
@@ -142,6 +156,13 @@ def approve_posting(posting_id, officer, request=None):
         ]
     )
     record_event(request, "posting_approved", actor=officer, target=posting)
+    notify(
+        posting.company.owner,
+        "posting_approved",
+        "Posting approved",
+        f"{posting.title} is now visible to students.",
+        reverse("postings:employer_posting_detail", args=[posting.pk]),
+    )
     return posting
 
 
@@ -178,6 +199,13 @@ def reject_posting(posting_id, officer, reason, request=None):
         actor=officer,
         target=posting,
         metadata={"reason": reason},
+    )
+    notify(
+        posting.company.owner,
+        "posting_rejected",
+        "Posting rejected",
+        f"{posting.title}: {reason}",
+        reverse("postings:employer_posting_detail", args=[posting.pk]),
     )
     return posting
 

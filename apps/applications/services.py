@@ -1,4 +1,5 @@
 from django.db import IntegrityError, transaction
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.audit.services import record_event
@@ -7,6 +8,7 @@ from apps.core.exceptions import (
     DuplicateApplication,
     InvalidTransition,
 )
+from apps.notifications.services import notify
 from apps.postings.models import Posting
 from apps.students.models import StudentProfile
 from apps.students.services import current_cv, profile_missing_items
@@ -94,7 +96,7 @@ def _assert_can_move(application, to_status):
         )
 
 
-def _move(application, to_status, actor, note="", request=None):
+def _move(application, to_status, actor, note="", request=None, notify_party=True):
     _assert_can_move(application, to_status)
     from_status = application.status
     application.status = to_status
@@ -113,7 +115,28 @@ def _move(application, to_status, actor, note="", request=None):
         target=application,
         metadata={"from": str(from_status), "to": str(to_status)},
     )
-    # Phase 6 hook: notify the other party here.
+    if notify_party:
+        posting = application.posting
+        if application.student.user_id == actor.pk:
+            notify(
+                posting.company.owner,
+                "application_withdrawn",
+                "Application withdrawn",
+                f"{application.student.user.full_name} withdrew from {posting.title}.",
+                reverse(
+                    "applications:employer_application_detail", args=[application.pk]
+                ),
+            )
+        else:
+            notify(
+                application.student.user,
+                "application_status",
+                "Application update",
+                f"Your application for {posting.title} is now {Application.Status(to_status).label}.",
+                reverse(
+                    "applications:student_application_detail", args=[application.pk]
+                ),
+            )
 
 
 @transaction.atomic
@@ -163,7 +186,13 @@ def apply(user, posting_id, cover_note="", request=None):
         target=application,
         metadata={"posting_id": posting.pk},
     )
-    # Phase 6 hook: notify the employer here.
+    notify(
+        posting.company.owner,
+        "application_submitted",
+        "New application",
+        f"{profile.user.full_name} applied to {posting.title}.",
+        reverse("applications:employer_application_detail", args=[application.pk]),
+    )
     return application
 
 
@@ -224,7 +253,9 @@ def schedule_interview(application_id, actor, data, request=None):
         created_by=actor,
     )
     if not rescheduled:
-        _move(application, S.INTERVIEW_SCHEDULED, actor, "", request)
+        _move(
+            application, S.INTERVIEW_SCHEDULED, actor, "", request, notify_party=False
+        )
     record_event(
         request,
         "interview_scheduled",
@@ -232,5 +263,12 @@ def schedule_interview(application_id, actor, data, request=None):
         target=application,
         metadata={"rescheduled": rescheduled, "interview_id": interview.pk},
     )
-    # Phase 6 hook: notify the student here.
+    when = timezone.localtime(interview.scheduled_at).strftime("%d %b %Y, %H:%M")
+    notify(
+        application.student.user,
+        "interview_scheduled",
+        "Interview rescheduled" if rescheduled else "Interview scheduled",
+        f"{posting.title}: {when} ({interview.get_mode_display()}), {interview.location_or_link}",
+        reverse("applications:student_application_detail", args=[application.pk]),
+    )
     return interview
