@@ -1,9 +1,12 @@
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import pytest
 from django.contrib.auth.hashers import check_password, identify_hasher
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.http import HttpResponse
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 
@@ -185,3 +188,63 @@ class AccountFlowTests(TestCase):
                 actor=user, action="unauthorized_access_attempt"
             ).exists()
         )
+
+
+# ---------------- create_officer command ----------------
+GETPASS = "apps.accounts.management.commands.create_officer.getpass"
+
+
+@pytest.mark.django_db
+def test_create_officer_creates_officer_account():
+    with patch(GETPASS, return_value="InternTrack#2026"):
+        call_command(
+            "create_officer",
+            "--email=officer@example.edu",
+            "--full-name=Placement Officer",
+        )
+    user = User.objects.get(email="officer@example.edu")
+    assert user.role == User.Role.OFFICER
+    assert user.is_staff and user.is_superuser is False
+    assert user.check_password("InternTrack#2026")
+
+
+@pytest.mark.django_db
+def test_create_officer_refuses_duplicate_email():
+    User.objects.create_user(
+        email="officer@example.edu",
+        password="InternTrack#2026",
+        full_name="Existing Officer",
+        role=User.Role.OFFICER,
+    )
+    with patch(GETPASS, return_value="InternTrack#2026"):
+        with pytest.raises(CommandError, match="already exists"):
+            call_command(
+                "create_officer",
+                "--email=OFFICER@example.edu",
+                "--full-name=Placement Officer",
+            )
+    assert User.objects.filter(email="officer@example.edu").count() == 1
+
+
+@pytest.mark.django_db
+def test_create_officer_refuses_mismatched_passwords():
+    with patch(GETPASS, side_effect=["InternTrack#2026", "Different#2026"]):
+        with pytest.raises(CommandError, match="do not match"):
+            call_command(
+                "create_officer",
+                "--email=officer@example.edu",
+                "--full-name=Placement Officer",
+            )
+    assert not User.objects.filter(email="officer@example.edu").exists()
+
+
+@pytest.mark.django_db
+def test_create_officer_refuses_weak_password():
+    with patch(GETPASS, return_value="12345"):
+        with pytest.raises(CommandError):
+            call_command(
+                "create_officer",
+                "--email=officer@example.edu",
+                "--full-name=Placement Officer",
+            )
+    assert not User.objects.filter(email="officer@example.edu").exists()

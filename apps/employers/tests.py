@@ -170,3 +170,63 @@ def test_require_approved_company_decorator():
     ok_resp = protected(req)
     assert ok_resp.status_code == 200
     assert ok_resp.content == b"ok"
+
+
+# ---------------- officer views ----------------
+def test_officer_company_list_and_detail_render(client, officer):
+    c = make_company()
+    client.force_login(officer)
+    assert client.get(reverse("employers:officer_company_list")).status_code == 200
+    assert (
+        client.get(
+            reverse("employers:officer_company_list"), {"status": "APPROVED"}
+        ).status_code
+        == 200
+    )
+    assert (
+        client.get(reverse("employers:officer_company_detail", args=[c.pk])).status_code
+        == 200
+    )
+
+
+def test_officer_reject_view_validates_reason(client, officer):
+    c = make_company()
+    client.force_login(officer)
+    url = reverse("employers:officer_company_reject", args=[c.pk])
+    client.post(url, {"reason": "short"})
+    c.refresh_from_db()
+    assert c.approval_status == Company.ApprovalStatus.PENDING
+    client.post(url, {"reason": "Incomplete company details provided."})
+    c.refresh_from_db()
+    assert c.approval_status == Company.ApprovalStatus.REJECTED
+
+
+# ---------------- company_edit ----------------
+def test_rejected_employer_can_edit_and_resubmit(client):
+    c = make_company(status=Company.ApprovalStatus.REJECTED)
+    client.force_login(c.owner)
+    assert client.get(reverse("employers:company_edit")).status_code == 200
+    resp = client.post(
+        reverse("employers:company_edit"),
+        {
+            "name": "Acme Resubmitted",
+            "industry": "Software",
+            "website": "https://acme.example",
+            "description": "Builds things, now with more detail.",
+            "location": "Lahore",
+            "contact_person": "Ali",
+            "contact_phone": "0300-7654321",
+        },
+    )
+    assert resp.status_code == 302
+    c.refresh_from_db()
+    assert c.approval_status == Company.ApprovalStatus.PENDING
+    assert c.name == "Acme Resubmitted"
+
+
+def test_pending_employer_is_redirected_from_company_edit(client):
+    c = make_company(status=Company.ApprovalStatus.PENDING)
+    client.force_login(c.owner)
+    resp = client.get(reverse("employers:company_edit"))
+    assert resp.status_code == 302
+    assert resp.url == reverse("employer_pending")

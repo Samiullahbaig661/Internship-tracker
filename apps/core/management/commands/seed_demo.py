@@ -285,6 +285,7 @@ class Command(BaseCommand):
             state,
         ) in POSTINGS:
             owner = owners[key]
+            owner.company.refresh_from_db()  # approval status changed after create
             data = {
                 "title": title,
                 "description": f"Join {owner.company.name} for a {weeks}-week internship. You will work on real projects with a mentor.",
