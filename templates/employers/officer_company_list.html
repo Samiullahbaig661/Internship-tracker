@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Companies{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="h3 mb-3">Company registrations</h1>
+  <div class="btn-group mb-3">
+    {% for value, label in statuses %}
+      <a class="btn btn-sm {% if value == status %}btn-primary{% else %}btn-outline-primary{% endif %}"
+         href="?status={{ value }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+  <table class="table table-hover align-middle">
+    <thead><tr><th>Company</th><th>Owner</th><th>Registered</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for c in page %}
+      <tr>
+        <td>{{ c.name }}</td><td>{{ c.owner.full_name }}</td>
+        <td>{{ c.created_at|date:"d M Y" }}</td><td>{{ c.get_approval_status_display }}</td>
+        <td><a class="btn btn-sm btn-outline-secondary"
+               href="{% url 'employers:officer_company_detail' c.pk %}">Review</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="text-muted">No companies in this state.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if page.has_other_pages %}
+  <nav><ul class="pagination">
+    {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?status={{ status }}&page={{ page.previous_page_number }}">Previous</a></li>{% endif %}
+    <li class="page-item disabled"><span class="page-link">{{ page.number }} / {{ page.paginator.num_pages }}</span></li>
+    {% if page.has_next %}<li class="page-item"><a class="page-link" href="?status={{ status }}&page={{ page.next_page_number }}">Next</a></li>{% endif %}
+  </ul></nav>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,1 +1,25 @@
-{% extends "base.html" %}{% block title %}{{ title }} | InternTrack{% endblock %}{% block content %}<section class="auth-page"><div class="auth-card"><p class="eyebrow"><span></span>INTERNTRACK</p><h1>{{ title }}</h1><p class="auth-lead">This area is being built. Your account is ready, and this page will gain its full features in an upcoming phase.</p>{% if messages %}{% for message in messages %}<div class="alert alert-info">{{ message }}</div>{% endfor %}{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-outline-navy" type="submit">Sign out</button></form></div></section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}{{ title }} | InternTrack{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <div class="auth-card">
+    <p class="eyebrow"><span></span>INTERNTRACK</p>
+    <h1>{{ title }}</h1>
+    <p class="auth-lead">This area is being built. Your account is ready, and this page will gain its full features in an upcoming phase.</p>
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-info">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    <div class="d-flex gap-2 flex-wrap">
+      {% if show_company_review_link %}
+        <a class="btn btn-gold" href="{% url 'employers:officer_company_list' %}">Review companies</a>
+      {% endif %}
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="btn btn-outline-navy" type="submit">Sign out</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

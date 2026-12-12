@@ -1,0 +1,84 @@
+from django.db import transaction
+from django.utils import timezone
+
+from apps.audit.services import record_event
+from apps.core.exceptions import InvalidTransition
+
+from .models import Company
+
+MIN_REASON_LENGTH = 10
+
+
+def _locked(company_id):
+    return Company.objects.select_for_update().get(pk=company_id)
+
+
+@transaction.atomic
+def approve_company(company_id, officer, request=None):
+    company = _locked(company_id)
+    if company.approval_status != Company.ApprovalStatus.PENDING:
+        raise InvalidTransition("Only pending companies can be approved.")
+    company.approval_status = Company.ApprovalStatus.APPROVED
+    company.reviewed_by = officer
+    company.reviewed_at = timezone.now()
+    company.rejection_reason = ""
+    company.save(
+        update_fields=[
+            "approval_status",
+            "reviewed_by",
+            "reviewed_at",
+            "rejection_reason",
+        ]
+    )
+    record_event(request, "company_approved", actor=officer, target=company)
+    return company
+
+
+@transaction.atomic
+def reject_company(company_id, officer, reason, request=None):
+    reason = (reason or "").strip()
+    if len(reason) < MIN_REASON_LENGTH:
+        raise InvalidTransition(
+            f"A rejection reason of at least {MIN_REASON_LENGTH} characters is required."
+        )
+    company = _locked(company_id)
+    if company.approval_status != Company.ApprovalStatus.PENDING:
+        raise InvalidTransition("Only pending companies can be rejected.")
+    company.approval_status = Company.ApprovalStatus.REJECTED
+    company.reviewed_by = officer
+    company.reviewed_at = timezone.now()
+    company.rejection_reason = reason
+    company.save(
+        update_fields=[
+            "approval_status",
+            "reviewed_by",
+            "reviewed_at",
+            "rejection_reason",
+        ]
+    )
+    record_event(
+        request,
+        "company_rejected",
+        actor=officer,
+        target=company,
+        metadata={"reason": reason},
+    )
+    return company
+
+
+@transaction.atomic
+def resubmit_company(company_id, owner, cleaned_data, request=None):
+    company = _locked(company_id)
+    if company.owner_id != owner.pk:
+        raise InvalidTransition("You can only resubmit your own company.")
+    if company.approval_status != Company.ApprovalStatus.REJECTED:
+        raise InvalidTransition("Only rejected companies can be edited and resubmitted.")
+    for field, value in cleaned_data.items():
+        setattr(company, field, value)
+    company.approval_status = Company.ApprovalStatus.PENDING
+    company.reviewed_by = None
+    company.reviewed_at = None
+    company.rejection_reason = ""
+    company.save()
+    record_event(request, "company_resubmitted", actor=owner, target=company)
+    return company

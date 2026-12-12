@@ -1,1 +1,28 @@
-{% extends "base.html" %}{% block title %}Employer registration | InternTrack{% endblock %}{% block content %}<section class="auth-page"><div class="auth-card text-center"><div class="step-icon mx-auto mb-3"><i class="bi bi-hourglass-split"></i></div><h1>Registration awaiting approval</h1><p class="auth-lead">{{ company.name }} is awaiting review by the placement office. You’ll be able to publish internships once the company is approved.</p><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-outline-navy" type="submit">Sign out</button></form></div></section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Employer registration | InternTrack{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <div class="auth-card text-center">
+    {% if company and company.approval_status == "REJECTED" %}
+      <div class="step-icon mx-auto mb-3"><i class="bi bi-exclamation-triangle"></i></div>
+      <h1>Registration rejected</h1>
+      <p class="auth-lead">{{ company.name }} was not approved: {{ company.rejection_reason }}</p>
+      <div class="d-flex justify-content-center gap-2 flex-wrap">
+        <a class="btn btn-gold" href="{% url 'employers:company_edit' %}">Edit and resubmit</a>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="btn btn-outline-navy" type="submit">Sign out</button>
+        </form>
+      </div>
+    {% else %}
+      <div class="step-icon mx-auto mb-3"><i class="bi bi-hourglass-split"></i></div>
+      <h1>Registration awaiting approval</h1>
+      <p class="auth-lead">{{ company.name }} is awaiting review by the placement office. You’ll be able to publish internships once the company is approved.</p>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="btn btn-outline-navy" type="submit">Sign out</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
