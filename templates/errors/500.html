@@ -1,1 +1,24 @@
-{% extends "base.html" %}{% block title %}Something went wrong | InternTrack{% endblock %}{% block content %}<section class="auth-page"><div class="auth-card text-center"><p class="error-code">500</p><h1>Something went wrong</h1><p class="auth-lead">We couldn’t complete that request. Please try again shortly.</p><a class="btn btn-gold" href="/">Go to my dashboard</a></div></section>{% endblock %}
+{% extends "base.html" %}{% block title %}Something went wrong | InternTrack{% endblock %}{% block content %}
+<div class="container py-8">
+  <div class="row justify-content-center">
+    <div class="col-md-8 text-center">
+      <div class="card border-0 shadow-lg">
+        <div class="card-body py-8 px-4">
+          <i class="bi bi-exclamation-octagon" style="font-size: 5rem; color: var(--error); opacity: 0.2;"></i>
+          <h1 class="h1 mt-4 mb-3" style="color: var(--brand-deep);">Something Went Wrong</h1>
+          <p class="text-muted mb-5">We couldn't complete that request. Please try again shortly.</p>
+          
+          <div class="alert alert-warning text-center mb-6">
+            <i class="bi bi-lightning-charge me-2"></i>
+            If the problem persists, please contact support.
+          </div>
+          
+          <div class="mt-6">
+            <a href="{% url 'home' %}" class="btn btn-primary btn-lg">Go to Dashboard</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

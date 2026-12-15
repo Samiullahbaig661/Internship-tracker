@@ -23,7 +23,7 @@ class LandingPageTests(SimpleTestCase):
         response = self.client.get(reverse("home"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "InternTrack")
-        self.assertContains(response, "Get started")
+        self.assertContains(response, "Get Started")
 
 
 ROLE_PAGES = [

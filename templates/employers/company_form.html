@@ -1,13 +1,70 @@
-{% extends "base.html" %}
-{% block title %}Edit company{% endblock %}
-{% block content %}
-<div class="container py-4" style="max-width: 640px;">
-  <h1 class="h3">Edit and resubmit</h1>
-  <p class="text-muted">Your registration was rejected: {{ company.rejection_reason }}</p>
-  <form method="post" novalidate>
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button class="btn btn-primary">Resubmit for review</button>
-  </form>
+{% extends "base.html" %}{% block title %}Edit company{% endblock %}{% block content %}
+<div class="container py-6" style="max-width: 720px;">
+  <h1 class="h3 mb-4">Edit and Resubmit Company Registration</h1>
+  
+  <div class="alert alert-warning">
+    <div class="d-flex align-items-start">
+      <i class="bi bi-exclamation-triangle-fill me-3 mt-1"></i>
+      <div>
+        <h5 class="mb-1">Registration Rejected</h5>
+        <p class="mb-0">Reason: {{ company.rejection_reason }}</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card">
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        
+        <div class="row g-4">
+          <div class="col-12">
+            <div class="mb-4">
+              <label class="form-label fw-semibold" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+              {{ form.name }}
+              {% for error in form.name.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+          
+          <div class="col-md-6">
+            <div class="mb-4">
+              <label class="form-label fw-semibold" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+              {{ form.email }}
+              {% for error in form.email.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+          
+          <div class="col-md-6">
+            <div class="mb-4">
+              <label class="form-label fw-semibold" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+              {{ form.phone }}
+              {% for error in form.phone.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+          
+          <div class="col-12">
+            <div class="mb-4">
+              <label class="form-label fw-semibold" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+              {{ form.description }}
+              <div class="form-text">Brief description of your company and what you do</div>
+              {% for error in form.description.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+          
+          <div class="col-12">
+            <div class="mb-4">
+              <label class="form-label fw-semibold" for="{{ form.industry.id_for_label }}">{{ form.industry.label }}</label>
+              {{ form.industry }}
+              {% for error in form.industry.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+        </div>
+        
+        <div class="d-flex justify-content-end pt-4 border-top">
+          <button class="btn btn-primary">Resubmit for Review</button>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>
 {% endblock %}

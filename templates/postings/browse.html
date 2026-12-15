@@ -1,24 +1,106 @@
-{% extends "base.html" %}
-{% block title %}Internships{% endblock %}
-{% block content %}
-<div class="container py-4">
-  <h1 class="h3 mb-3">Open internships</h1>
-  <form method="get" class="row g-2 mb-4">
-    <div class="col-md-4">{{ form.q }}</div>
-    <div class="col-md-3">{{ form.location }}</div>
-    <div class="col-md-2">{{ form.work_mode }}</div>
-    <div class="col-md-2">{{ form.skill }}</div>
-    <div class="col-md-1 d-grid"><button class="btn btn-primary">Go</button></div>
-  </form>
-  {% for p in page %}
-    <div class="card mb-3"><div class="card-body">
-      <h2 class="h5"><a href="{% url 'postings:posting_detail' p.pk %}">{{ p.title }}</a></h2>
-      <div class="text-muted small mb-2">{{ p.company.name }} · {{ p.location }} · {{ p.get_work_mode_display }} · apply by {{ p.deadline|date:"d M Y, H:i" }}</div>
-      {% for s in p.required_skills.all %}<span class="badge text-bg-light border me-1">{{ s.name }}</span>{% endfor %}
-    </div></div>
-  {% empty %}
-    <p class="text-muted">No internships match your search.</p>
-  {% endfor %}
-  {% include "postings/_pager.html" %}
+{% extends "base.html" %}{% block title %}Internships{% endblock %}{% block content %}
+<div class="container py-6">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-6">
+    <h1 class="h3 mb-4 mb-md-0">Open Internships</h1>
+  </div>
+  
+  <!-- Search and Filter Section -->
+  <div class="card mb-6">
+    <div class="card-body">
+      <form method="get" class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label small text-muted mb-1">Keyword</label>
+          <input type="text" class="form-control" name="q" value="{{ form.q.value|default:'' }}" placeholder="Title, skills, or company">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small text-muted mb-1">Location</label>
+          <input type="text" class="form-control" name="location" value="{{ form.location.value|default:'' }}" placeholder="City, state, or remote">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small text-muted mb-1">Work Mode</label>
+          <select class="form-select" name="work_mode">
+            <option value="">Any</option>
+            {% for value, label in form.work_mode.field.choices %}<option value="{{ value }}" {% if value == form.work_mode.value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small text-muted mb-1">Skill</label>
+          {{ form.skill }}
+        </div>
+        <div class="col-md-1">
+          <button type="submit" class="btn btn-primary w-100 mt-4">Search</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Results -->
+  <div class="row g-4">
+    {% for p in page %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm border-0 transition-hover">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <span class="badge bg-light text-muted">{{ p.company.name }}</span>
+              <span class="badge bg-{{ p.deadline_passed|yesno:'danger,success' }} text-white">{{ p.get_work_mode_display }}</span>
+            </div>
+            <a href="{% url 'postings:posting_detail' p.pk %}" class="text-decoration-none" style="color: var(--brand-deep);">
+              <h3 class="h5 mb-2">{{ p.title }}</h3>
+            </a>
+            <p class="text-muted small mb-3">{{ p.location }}</p>
+            
+            <div class="d-flex flex-wrap gap-2 mb-4">
+              {% for s in p.required_skills.all %}<span class="badge bg-light text-muted">{{ s.name }}</span>{% empty %}<span class="text-muted small">No skills specified</span>{% endfor %}
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center border-top pt-3">
+              <span class="small text-muted">
+                <i class="bi bi-calendar me-1"></i> Apply by {{ p.deadline|date:"M d, Y" }}
+              </span>
+              <a href="{% url 'postings:posting_detail' p.pk %}" class="btn btn-sm btn-outline-primary">View Details</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="text-center py-8">
+          <i class="bi bi-search" style="font-size: 4rem; color: var(--border-subtle);"></i>
+          <h3 class="h5 mt-4 mb-2">No internships match your search</h3>
+          <p class="text-muted">Try adjusting your filters or browse all internships</p>
+          <a href="{% url 'postings:browse' %}" class="btn btn-primary">Clear Filters</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  
+  <!-- Pagination -->
+  {% if page.has_other_pages %}
+    <nav class="mt-6" aria-label="Pagination">
+      <ul class="pagination justify-content-center">
+        {% if page.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}{% if request.GET.location %}location={{ request.GET.location }}&{% endif %}{% if request.GET.work_mode %}work_mode={{ request.GET.work_mode }}&{% endif %}{% if request.GET.skill %}skill={{ request.GET.skill }}&{% endif %}page={{ page.previous_page_number }}" aria-label="Previous">
+              <span aria-hidden="true">&laquo;</span>
+            </a>
+          </li>
+        {% endif %}
+        {% for num in page.paginator.page_range %}
+          {% if page.number == num %}
+            <li class="page-item active"><a class="page-link" href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}{% if request.GET.location %}location={{ request.GET.location }}&{% endif %}{% if request.GET.work_mode %}work_mode={{ request.GET.work_mode }}&{% endif %}{% if request.GET.skill %}skill={{ request.GET.skill }}&{% endif %}page={{ num }}">{{ num }}</a></li>
+          {% else %}
+            <li class="page-item"><a class="page-link" href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}{% if request.GET.location %}location={{ request.GET.location }}&{% endif %}{% if request.GET.work_mode %}work_mode={{ request.GET.work_mode }}&{% endif %}{% if request.GET.skill %}skill={{ request.GET.skill }}&{% endif %}page={{ num }}">{{ num }}</a></li>
+          {% endif %}
+        {% endfor %}
+        {% if page.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}{% if request.GET.location %}location={{ request.GET.location }}&{% endif %}{% if request.GET.work_mode %}work_mode={{ request.GET.work_mode }}&{% endif %}{% if request.GET.skill %}skill={{ request.GET.skill }}&{% endif %}page={{ page.next_page_number }}" aria-label="Next">
+              <span aria-hidden="true">&raquo;</span>
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
 </div>
 {% endblock %}

@@ -5,56 +5,68 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="InternTrack helps students and employers manage internship applications.">
     <title>{% block title %}InternTrack{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
     <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet">
     <link href="{% static 'css/theme.css' %}" rel="stylesheet">
     {% block extra_css %}{% endblock %}
   </head>
-  <body>
+  <body class="app-body">
     <header class="public-nav">
       <nav class="container navbar navbar-expand-lg" aria-label="Main navigation">
-        <a class="navbar-brand brand" href="/" aria-label="InternTrack home">
-          <span class="brand-mark" aria-hidden="true"></span>InternTrack
+        <a class="navbar-brand" href="/" aria-label="InternTrack home">
+          <i class="bi bi-briefcase-fill me-2" style="font-size: 1.5rem; color: var(--brand-primary);"></i>
+          InternTrack
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="mainNav">
-          <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
             {% if user.is_authenticated %}
               {% if user.role == "OFFICER" %}
-                <li class="nav-item"><a class="nav-link" href="{% url 'officer_dashboard' %}">Home</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'employers:officer_company_list' %}">Companies</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'postings:officer_posting_list' %}">Postings</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'placement_summary' %}">Placement</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'audit:log_list' %}">Audit</a></li>
+                <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'officer_dashboard' %} active{% endif %}" href="{% url 'officer_dashboard' %}"><i class="bi bi-speedometer2 me-1"></i> Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link{% if 'officer_company' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'employers:officer_company_list' %}"><i class="bi bi-buildings me-1"></i> Companies</a></li>
+                <li class="nav-item"><a class="nav-link{% if 'officer_posting' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'postings:officer_posting_list' %}"><i class="bi bi-briefcase me-1"></i> Postings</a></li>
+                <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'placement_summary' %} active{% endif %}" href="{% url 'placement_summary' %}"><i class="bi bi-graph-up me-1"></i> Placement</a></li>
+                <li class="nav-item"><a class="nav-link{% if 'audit' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'audit:log_list' %}"><i class="bi bi-shield-check me-1"></i> Audit</a></li>
               {% elif user.role == "EMPLOYER" %}
-                <li class="nav-item"><a class="nav-link" href="{% url 'employer_dashboard' %}">Home</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'postings:employer_posting_list' %}">Postings</a></li>
+                <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'employer_dashboard' %} active{% endif %}" href="{% url 'employer_dashboard' %}"><i class="bi bi-speedometer2 me-1"></i> Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link{% if 'employer_posting' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'postings:employer_posting_list' %}"><i class="bi bi-briefcase me-1"></i> Postings</a></li>
               {% else %}
-                <li class="nav-item"><a class="nav-link" href="{% url 'student_dashboard' %}">Home</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'postings:browse' %}">Internships</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'applications:student_application_list' %}">My applications</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'student_profile' %}">Profile</a></li>
+                <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'student_dashboard' %} active{% endif %}" href="{% url 'student_dashboard' %}"><i class="bi bi-speedometer2 me-1"></i> Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'postings:browse' %} active{% endif %}" href="{% url 'postings:browse' %}"><i class="bi bi-search me-1"></i> Internships</a></li>
+                <li class="nav-item"><a class="nav-link{% if 'student_application' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'applications:student_application_list' %}"><i class="bi bi-card-list me-1"></i> Applications</a></li>
+                <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'student_profile' %} active{% endif %}" href="{% url 'student_profile' %}"><i class="bi bi-person me-1"></i> Profile</a></li>
               {% endif %}
               <li class="nav-item">
-                <a class="nav-link position-relative" href="{% url 'notifications:list' %}" aria-label="Notifications">
+                <a class="nav-link position-relative{% if request.resolver_match.url_name == 'notifications:list' %} active{% endif %}" href="{% url 'notifications:list' %}" aria-label="Notifications">
                   <i class="bi bi-bell"></i>
                   <span id="notif-badge" class="badge rounded-pill text-bg-danger{% if not unread_notification_count %} d-none{% endif %}" data-count="{{ unread_notification_count|default:0 }}">{{ unread_notification_count|default:0 }}</span>
                 </a>
               </li>
-              <li class="nav-item"><span class="navbar-text small">{{ user.full_name }}</span></li>
               <li class="nav-item">
-                <form method="post" action="{% url 'logout' %}" class="d-inline">
-                  {% csrf_token %}
-                  <button type="submit" class="btn btn-outline-secondary btn-sm">Log out</button>
-                </form>
+                <div class="dropdown">
+                  <a class="nav-link dropdown-toggle" href="#" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-person-circle me-1"></i>{{ user.full_name }}
+                  </a>
+                  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+                    <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                      <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Log Out</button>
+                      </form>
+                    </li>
+                  </ul>
+                </div>
               </li>
             {% else %}
-              <li class="nav-item"><a class="nav-link active" href="/">Home</a></li>
+              <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'home' %} active{% endif %}" href="/">Home</a></li>
               <li class="nav-item"><a class="nav-link" href="#how-it-works">How it works</a></li>
-              <li class="nav-item"><a class="btn btn-outline-navy" href="/login/">Log in</a></li>
-              <li class="nav-item"><a class="btn btn-gold" href="/register/">Create account</a></li>
+              <li class="nav-item"><a class="btn btn-outline-primary btn-sm" href="{% url 'login' %}">Log In</a></li>
+              <li class="nav-item"><a class="btn btn-primary btn-sm" href="{% url 'register' %}">Create Account</a></li>
             {% endif %}
           </ul>
         </div>
@@ -62,10 +74,13 @@
     </header>
     <main>
       {% if messages %}
-        <div class="container mt-3">
+        <div class="container mt-4">
           {% for message in messages %}
             <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-              {{ message }}
+              <div class="d-flex align-items-center">
+                {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill me-2"></i>{% elif message.tags == 'error' %}<i class="bi bi-x-circle-fill me-2"></i>{% elif message.tags == 'warning' %}<i class="bi bi-exclamation-triangle-fill me-2"></i>{% else %}<i class="bi bi-info-circle-fill me-2"></i>{% endif %}
+                <div>{{ message }}</div>
+              </div>
               <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
           {% endfor %}
@@ -74,13 +89,18 @@
       {% block content %}{% endblock %}
     </main>
     <footer class="site-footer">
-      <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
-        <span><strong>InternTrack</strong> · University Internship Application Tracker</span>
-        <span>Connecting students with meaningful opportunities.</span>
+      <div class="container d-flex flex-column flex-md-row justify-content-between gap-3 py-4">
+        <div>
+          <strong>InternTrack</strong> · University Internship Application Tracker
+          <p class="mb-0 text-white-50">Connecting students with meaningful opportunities.</p>
+        </div>
+        <div class="text-md-end">
+          <span class="text-white-50">© 2026 InternTrack. All rights reserved.</span>
+        </div>
       </div>
     </footer>
     {% if user.is_authenticated %}<div class="toast-container position-fixed bottom-0 end-0 p-3" id="notif-toasts"></div>{% endif %}
-    <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     {% if user.is_authenticated %}<script src="{% static 'js/notifications.js' %}"></script>{% endif %}
     {% block extra_js %}{% endblock %}
   </body>

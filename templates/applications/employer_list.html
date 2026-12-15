@@ -1,30 +1,79 @@
-{% extends "base.html" %}
-{% block title %}Applicants{% endblock %}
-{% block content %}
-<div class="container py-4">
-  <a class="small" href="{% url 'postings:employer_posting_detail' posting.pk %}">&larr; {{ posting.title }}</a>
-  <h1 class="h3 mt-2">Applicants <span class="text-muted fs-6">{{ filled }} of {{ posting.positions }} positions filled</span></h1>
-  <div class="btn-group mb-3 flex-wrap">
-    <a class="btn btn-sm {% if not status %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?">All</a>
-    {% for value, label in statuses %}
-      <a class="btn btn-sm {% if value == status %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?status={{ value }}">{{ label }}</a>
-    {% endfor %}
+{% extends "base.html" %}{% block title %}Applicants{% endblock %}{% block content %}
+<div class="container py-6">
+  <!-- Back Link -->
+  <a href="{% url 'postings:employer_posting_detail' posting.pk %}" class="mb-4" style="color: var(--brand-primary);">
+    <i class="bi bi-arrow-left me-2"></i>{{ posting.title }}
+  </a>
+  
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-6">
+    <div>
+      <h1 class="h3 mb-1">Applicants</h1>
+      <p class="text-muted mb-0">{{ filled }} of {{ posting.positions }} positions filled</p>
+    </div>
   </div>
-  <table class="table table-hover align-middle">
-    <thead><tr><th>Student</th><th>Program</th><th>Applied</th><th>Status</th><th></th></tr></thead>
-    <tbody>
-    {% for a in page %}
-      <tr>
-        <td>{{ a.snapshot.full_name }} ({{ a.snapshot.student_id }})</td>
-        <td>{{ a.snapshot.degree_program }}</td><td>{{ a.applied_at|date:"d M Y" }}</td>
-        <td>{% include "applications/_badge.html" with status=a.status label=a.get_status_display %}</td>
-        <td><a class="btn btn-sm btn-outline-secondary" href="{% url 'applications:employer_application_detail' a.pk %}">Review</a></td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="5" class="text-muted">No applicants in this view.</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+  
+  <!-- Status Filters -->
+  <div class="card mb-6">
+    <div class="card-body">
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        <a href="{% url 'applications:employer_posting_applications' posting.pk %}" class="btn btn-sm {% if not status %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+        {% for value, label in statuses %}
+          <a href="?status={{ value }}" class="btn btn-sm {% if value == status %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            {{ label }}
+          </a>
+        {% endfor %}
+      </div>
+      
+      <!-- Results Summary -->
+      <div class="d-flex justify-content-between text-muted small">
+        <span>{{ page.paginator.count }} applicant{{ page.paginator.count|pluralize }} found</span>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Applicants Table -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Student</th>
+            <th>Program</th>
+            <th>Applied</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in page %}
+            <tr>
+              <td>
+                <a href="{% url 'applications:employer_application_detail' a.pk %}" style="color: var(--brand-deep); font-weight: var(--font-weight-medium);">{{ a.snapshot.full_name }}</a>
+                <div class="text-muted small">{{ a.snapshot.student_id }}</div>
+              </td>
+              <td>{{ a.snapshot.degree_program }}, Sem {{ a.snapshot.semester }}</td>
+              <td>{{ a.applied_at|date:"M d, Y" }}</td>
+              <td>
+                {% include "applications/_badge.html" with status=a.status label=a.get_status_display %}
+              </td>
+              <td class="text-end">
+                <a href="{% url 'applications:employer_application_detail' a.pk %}" class="btn btn-sm btn-outline-primary">Review</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5" class="text-center text-muted py-5">
+                <i class="bi bi-people" style="font-size: 3rem; display: block; margin-bottom: 1rem; opacity: 0.3;"></i>
+                No applicants in this view.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  
+  <!-- Pagination -->
   {% include "postings/_pager.html" with querystring="status="|add:status %}
 </div>
 {% endblock %}
