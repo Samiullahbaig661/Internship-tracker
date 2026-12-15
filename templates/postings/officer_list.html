@@ -1,76 +1,89 @@
-{% extends "base.html" %}{% block title %}Posting review{% endblock %}{% block content %}
-<div class="container py-6">
-  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-6">
-    <h1 class="h3 mb-4 mb-md-0">Posting Review</h1>
-  </div>
-  
-  <!-- Status Filters -->
-  <div class="card mb-6">
-    <div class="card-body">
-      <div class="d-flex flex-wrap gap-2 mb-4">
-        <a href="{% url 'postings:officer_posting_list' %}" class="btn btn-sm {% if not status %}btn-primary{% else %}btn-outline-primary{% endif %}">All Postings</a>
-        {% for value, label in statuses %}
-          <a href="?status={{ value }}" class="btn btn-sm {% if value == status %}btn-primary{% else %}btn-outline-primary{% endif %}">
-            {{ label }}
-          </a>
-        {% endfor %}
-      </div>
-      
-      <!-- Results Summary -->
-      <div class="d-flex justify-content-between text-muted small">
-        <span>{{ page.paginator.count }} posting{{ page.paginator.count|pluralize }} found</span>
-      </div>
-    </div>
-  </div>
-  
-  <!-- Postings Table -->
-  <div class="card">
-    <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
-        <thead class="table-light">
-          <tr>
-            <th style="width: 25%;">Title</th>
-            <th style="width: 15%;">Company</th>
-            <th style="width: 12%;">Status</th>
-            <th style="width: 12%;">Deadline</th>
-            <th style="width: 10%;">Positions</th>
-            <th class="text-end">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for p in page %}
-            <tr>
-              <td>
-                <a href="{% url 'postings:officer_posting_detail' p.pk %}" style="color: var(--brand-deep); font-weight: var(--font-weight-medium);">{{ p.title }}</a>
-              </td>
-              <td>
-                <div class="d-flex align-items-center gap-2">
-                  <span class="badge bg-light text-muted">{{ p.company.name }}</span>
-                </div>
-              </td>
-              <td>
-                {% include "applications/_badge.html" with status=p.status label=p.get_status_display %}
-              </td>
-              <td>{{ p.deadline|date:"M d, Y" }}</td>
-              <td>{{ p.positions }}</td>
-              <td class="text-end">
-                <a href="{% url 'postings:officer_posting_detail' p.pk %}" class="btn btn-sm btn-outline-primary">Review</a>
-              </td>
-            </tr>
-          {% empty %}
-            <tr>
-              <td colspan="6" class="text-center text-muted py-5">
-                <i class="bi bi-briefcase" style="font-size: 3rem; display: block; margin-bottom: 1rem; opacity: 0.3;"></i>
-                No postings in this state.
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
-  
-  <!-- Pagination -->
-  {% include "postings/_pager.html" with querystring="status="|add:status %}
+{% extends "layouts/app_shell.html" %}
+{% load static icons %}
+
+{% block title %}Posting review{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Posting review</h1>
+  <p class="page-description">Review and approve internship postings from registered companies.</p>
 </div>
+
+<!-- Tabs -->
+<div class="page-tabs">
+  <a href="{% url 'postings:officer_posting_list' %}" class="tab-link {% if not status %}active{% endif %}">All postings</a>
+  {% for value, label in statuses %}
+    <a href="?status={{ value }}" class="tab-link {% if value == status %}active{% endif %}">
+      {{ label }}
+    </a>
+  {% endfor %}
+</div>
+
+<!-- Results Summary -->
+<div style="margin-bottom: var(--space-4); font-size: var(--text-sm); color: var(--text-secondary);">
+  {{ page.paginator.count }} posting{{ page.paginator.count|pluralize }} found
+</div>
+
+<!-- Table -->
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Title</th>
+      <th>Company</th>
+      <th>Status</th>
+      <th>Deadline</th>
+      <th>Positions</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in page %}
+      <tr>
+        <td>
+          <a href="{% url 'postings:officer_posting_detail' p.pk %}" style="color: var(--brand-burgundy); font-weight: var(--font-semibold); text-decoration: none;">{{ p.title }}</a>
+        </td>
+        <td>{{ p.company.name }}</td>
+        <td>
+          <span class="status-badge {{ p.status|lower|cut:'_' }}">
+            {{ p.get_status_display }}
+          </span>
+        </td>
+        <td>{{ p.deadline|date:"M d, Y" }}</td>
+        <td>{{ p.positions }}</td>
+        <td style="text-align: right;">
+          <a class="btn-secondary" href="{% url 'postings:officer_posting_detail' p.pk %}">
+            Review
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="6" class="empty-state">
+          {% icon 'briefcase' %}
+          <div style="margin-top: var(--space-2);">No postings in this state.</div>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- Pagination -->
+{% if page.has_other_pages %}
+<div class="pagination">
+  {% if page.has_previous %}
+    <a class="page-link" href="?status={{ status }}&page={{ page.previous_page_number }}">Previous</a>
+  {% else %}
+    <span class="page-link disabled">Previous</span>
+  {% endif %}
+  
+  <span class="page-link disabled">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+  
+  {% if page.has_next %}
+    <a class="page-link" href="?status={{ status }}&page={{ page.next_page_number }}">Next</a>
+  {% else %}
+    <span class="page-link disabled">Next</span>
+  {% endif %}
+</div>
+{% endif %}
 {% endblock %}
