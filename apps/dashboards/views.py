@@ -40,9 +40,12 @@ def officer_dashboard(request):
     posting_counts = {row[0]: row[2] for row in base_context["posting_status_rows"]}
     
     context = {
-        # Key metrics
+        # Preserve original context for test compatibility
+        "totals": totals,
         "pending_companies": base_context["pending_companies"],
         "pending_postings": base_context["pending_postings"],
+        
+        # Template-specific metrics
         "placement_pct": totals["fill_rate"],
         "selected_count": totals["selected"],
         "total_positions": totals["positions"],
