@@ -1,0 +1,130 @@
+{% load static icons %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="InternTrack - Internship Application Management">
+  <title>{% block title %}InternTrack{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="{% static 'css/app.css' %}" rel="stylesheet">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="app-layout">
+  <!-- Sidebar -->
+  <aside class="app-sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <span class="brand-icon">I</span>
+        <span class="brand-text">InternTrack</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <span class="nav-section-label">Workspace</span>
+        {% block sidebar_nav %}
+        {% if user.role == "OFFICER" %}
+          <a href="{% url 'officer_dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'officer_dashboard' %}active{% endif %}">
+            {% icon 'layout-dashboard' 'nav-icon' %}
+            <span>Overview</span>
+          </a>
+          <a href="{% url 'employers:officer_company_list' %}" class="nav-item {% if 'officer_company' in request.resolver_match.url_name %}active{% endif %}">
+            {% icon 'building-2' 'nav-icon' %}
+            <span>Companies</span>
+          </a>
+          <a href="{% url 'postings:officer_posting_list' %}" class="nav-item {% if 'officer_posting' in request.resolver_match.url_name %}active{% endif %}">
+            {% icon 'briefcase' 'nav-icon' %}
+            <span>Postings</span>
+          </a>
+          <a href="{% url 'placement_summary' %}" class="nav-item {% if request.resolver_match.url_name == 'placement_summary' %}active{% endif %}">
+            {% icon 'trending-up' 'nav-icon' %}
+            <span>Placement</span>
+          </a>
+          <a href="{% url 'audit:log_list' %}" class="nav-item {% if 'audit' in request.resolver_match.url_name %}active{% endif %}">
+            {% icon 'shield-check' 'nav-icon' %}
+            <span>Audit log</span>
+          </a>
+        {% elif user.role == "EMPLOYER" %}
+          <a href="{% url 'employer_dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'employer_dashboard' %}active{% endif %}">
+            {% icon 'layout-dashboard' 'nav-icon' %}
+            <span>Dashboard</span>
+          </a>
+          <a href="{% url 'postings:employer_posting_list' %}" class="nav-item {% if 'employer_posting' in request.resolver_match.url_name %}active{% endif %}">
+            {% icon 'briefcase' 'nav-icon' %}
+            <span>Postings</span>
+          </a>
+        {% else %}
+          <a href="{% url 'student_dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}">
+            {% icon 'layout-dashboard' 'nav-icon' %}
+            <span>Dashboard</span>
+          </a>
+          <a href="{% url 'postings:browse' %}" class="nav-item {% if request.resolver_match.url_name == 'postings:browse' %}active{% endif %}">
+            {% icon 'search' 'nav-icon' %}
+            <span>Discover</span>
+          </a>
+          <a href="{% url 'applications:student_application_list' %}" class="nav-item {% if 'student_application' in request.resolver_match.url_name %}active{% endif %}">
+            {% icon 'file-text' 'nav-icon' %}
+            <span>Applications</span>
+          </a>
+          <a href="{% url 'student_profile' %}" class="nav-item {% if request.resolver_match.url_name == 'student_profile' %}active{% endif %}">
+            {% icon 'user' 'nav-icon' %}
+            <span>Profile</span>
+          </a>
+        {% endif %}
+        {% endblock %}
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar">{{ user.full_name|slice:":1"|upper }}</div>
+        <div class="user-info">
+          <div class="user-name">{{ user.full_name }}</div>
+          <div class="user-role">{{ user.get_role_display }}</div>
+        </div>
+      </div>
+      <div class="sidebar-actions">
+        <a href="{% url 'notifications:list' %}" class="sidebar-action" title="Notifications">
+          {% icon 'bell' %}
+          {% if unread_notification_count %}
+          <span class="notification-badge">{{ unread_notification_count }}</span>
+          {% endif %}
+        </a>
+        <form method="post" action="{% url 'logout' %}" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="sidebar-action" title="Sign out">
+            {% icon 'log-out' %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="app-main">
+    {% if messages %}
+    <div class="messages-container">
+      {% for message in messages %}
+      <div class="message message-{{ message.tags }}">
+        {% if message.tags == 'success' %}{% icon 'check-circle' %}
+        {% elif message.tags == 'error' %}{% icon 'x-circle' %}
+        {% elif message.tags == 'warning' %}{% icon 'alert-circle' %}
+        {% else %}{% icon 'alert-circle' %}{% endif %}
+        <span>{{ message }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="main-content">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  {% if user.is_authenticated %}
+  <div class="toast-container" id="notif-toasts"></div>
+  <script src="{% static 'js/notifications.js' %}"></script>
+  {% endif %}
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

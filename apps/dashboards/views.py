@@ -29,11 +29,41 @@ def employer_dashboard(request):
 
 @require_role(User.Role.OFFICER)
 def officer_dashboard(request):
-    context = services.officer_dashboard()
-    context["recent_events"] = list(
-        AuditLog.objects.select_related("actor").order_by("-created_at", "-pk")[:8]
-    )
-    return render(request, "dashboards/officer.html", context)
+    from apps.applications.models import Application
+    from apps.employers.models import Company
+    
+    base_context = services.officer_dashboard()
+    totals = base_context["totals"]
+    
+    # Extract company status counts
+    company_counts = {row[0]: row[2] for row in base_context["company_status_rows"]}
+    posting_counts = {row[0]: row[2] for row in base_context["posting_status_rows"]}
+    
+    context = {
+        # Key metrics
+        "pending_companies": base_context["pending_companies"],
+        "pending_postings": base_context["pending_postings"],
+        "placement_pct": totals["fill_rate"],
+        "selected_count": totals["selected"],
+        "total_positions": totals["positions"],
+        "placed_students": totals["placed_students"],
+        "total_students": totals["total_students"],
+        
+        # Company status counts
+        "approved_companies": company_counts.get(Company.ApprovalStatus.APPROVED, 0),
+        "rejected_companies": company_counts.get(Company.ApprovalStatus.REJECTED, 0),
+        
+        # Posting status counts
+        "open_postings": posting_counts.get(Posting.Status.APPROVED, 0),
+        "closed_postings": posting_counts.get(Posting.Status.CLOSED, 0),
+        
+        # Recent activity
+        "recent_events": list(
+            AuditLog.objects.select_related("actor").order_by("-created_at", "-pk")[:8]
+        ),
+    }
+    
+    return render(request, "dashboards/officer_new.html", context)
 
 
 @require_role(User.Role.OFFICER)

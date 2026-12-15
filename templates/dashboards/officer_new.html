@@ -1,0 +1,371 @@
+{% extends "layouts/app_shell.html" %}
+{% load static icons %}
+
+{% block title %}Placement Overview{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Dashboard specific styles */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.metric-card {
+  background: var(--ivory-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  transition: box-shadow 150ms ease;
+}
+
+.metric-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.metric-label {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-2);
+  font-weight: var(--font-medium);
+}
+
+.metric-value {
+  font-size: var(--text-4xl);
+  font-weight: var(--font-bold);
+  color: var(--brand-burgundy);
+  line-height: 1;
+  margin-bottom: var(--space-1);
+}
+
+.metric-subtitle {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.metric-progress {
+  margin-top: var(--space-3);
+}
+
+.progress-bar-bg {
+  height: 8px;
+  background-color: var(--ivory-cream);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background-color: var(--brand-burgundy);
+  border-radius: var(--radius-full);
+  transition: width 300ms ease;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-4);
+}
+
+.section-title {
+  font-size: var(--text-xl);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+}
+
+.section-link {
+  font-size: var(--text-sm);
+  color: var(--brand-burgundy);
+  text-decoration: none;
+  font-weight: var(--font-medium);
+}
+
+.section-link:hover {
+  text-decoration: underline;
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-6);
+  background: var(--ivory-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  margin-bottom: var(--space-8);
+}
+
+.status-group {
+  
+}
+
+.status-group-title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-3);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.status-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-2) 0;
+}
+
+.status-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.status-dot.approved { background-color: var(--success); }
+.status-dot.pending { background-color: var(--warning); }
+.status-dot.rejected { background-color: var(--error); }
+.status-dot.open { background-color: var(--success); }
+.status-dot.closed { background-color: var(--text-muted); }
+.status-dot.selected { background-color: var(--success); }
+
+.status-count {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+  min-width: 32px;
+  text-align: right;
+}
+
+.activity-feed {
+  background: var(--ivory-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.activity-item {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.activity-item:last-child {
+  border-bottom: none;
+}
+
+.activity-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background-color: var(--ivory-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--brand-burgundy);
+}
+
+.activity-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.activity-icon.success { background-color: var(--success-light); color: var(--success); }
+.activity-icon.error { background-color: var(--error-light); color: var(--error); }
+
+.activity-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.activity-description {
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  margin-bottom: var(--space-1);
+}
+
+.activity-meta {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.activity-time {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .status-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Placement overview</h1>
+  <p class="page-description">Monitor approvals, recruitment and student placements.</p>
+</div>
+
+<!-- Key Metrics -->
+<div class="metrics-grid">
+  <div class="metric-card">
+    <div class="metric-label">Company reviews</div>
+    <div class="metric-value">{{ pending_companies }}</div>
+    <div class="metric-subtitle">Awaiting approval</div>
+  </div>
+  
+  <div class="metric-card">
+    <div class="metric-label">Posting reviews</div>
+    <div class="metric-value">{{ pending_postings }}</div>
+    <div class="metric-subtitle">Awaiting approval</div>
+  </div>
+  
+  <div class="metric-card">
+    <div class="metric-label">Positions filled</div>
+    <div class="metric-value">{{ placement_pct }}%</div>
+    <div class="metric-subtitle">{{ selected_count }} of {{ total_positions }} positions</div>
+    <div class="metric-progress">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" style="width: {{ placement_pct }}%"></div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="metric-card">
+    <div class="metric-label">Students placed</div>
+    <div class="metric-value">{{ placed_students }}</div>
+    <div class="metric-subtitle">Of {{ total_students }} students</div>
+  </div>
+</div>
+
+<!-- Status Overview -->
+<div class="section-header">
+  <h2 class="section-title">Status overview</h2>
+</div>
+
+<div class="status-grid">
+  <div class="status-group">
+    <div class="status-group-title">Companies</div>
+    <div class="status-item">
+      <span class="status-label">
+        <span class="status-dot approved"></span>
+        Approved
+      </span>
+      <span class="status-count">{{ approved_companies }}</span>
+    </div>
+    <div class="status-item">
+      <span class="status-label">
+        <span class="status-dot pending"></span>
+        Pending
+      </span>
+      <span class="status-count">{{ pending_companies }}</span>
+    </div>
+    <div class="status-item">
+      <span class="status-label">
+        <span class="status-dot rejected"></span>
+        Rejected
+      </span>
+      <span class="status-count">{{ rejected_companies }}</span>
+    </div>
+  </div>
+  
+  <div class="status-group">
+    <div class="status-group-title">Postings</div>
+    <div class="status-item">
+      <span class="status-label">
+        <span class="status-dot open"></span>
+        Open
+      </span>
+      <span class="status-count">{{ open_postings }}</span>
+    </div>
+    <div class="status-item">
+      <span class="status-label">
+        <span class="status-dot closed"></span>
+        Closed
+      </span>
+      <span class="status-count">{{ closed_postings }}</span>
+    </div>
+  </div>
+  
+  <div class="status-group">
+    <div class="status-group-title">Applications</div>
+    <div class="status-item">
+      <span class="status-label">
+        <span class="status-dot selected"></span>
+        Selected
+      </span>
+      <span class="status-count">{{ selected_count }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="section-header">
+  <h2 class="section-title">Recent activity</h2>
+  <a href="{% url 'audit:log_list' %}" class="section-link">View audit log →</a>
+</div>
+
+<div class="activity-feed">
+  {% for event in recent_events %}
+  <div class="activity-item">
+    <div class="activity-icon {% if event.action == 'login_success' %}success{% elif event.action == 'login_failed' %}error{% endif %}">
+      {% if 'login' in event.action %}
+        {% icon 'user' %}
+      {% elif 'company' in event.action %}
+        {% icon 'building-2' %}
+      {% elif 'application' in event.action %}
+        {% icon 'file-text' %}
+      {% elif 'register' in event.action %}
+        {% icon 'user' %}
+      {% else %}
+        {% icon 'check-circle' %}
+      {% endif %}
+    </div>
+    <div class="activity-content">
+      <div class="activity-description">
+        {% if event.action == 'login_success' %}
+          Successful sign in
+        {% elif event.action == 'login_failed' %}
+          Failed sign in
+        {% elif event.action == 'company_approved' %}
+          Company approved
+        {% elif event.action == 'application_submitted' %}
+          Application submitted
+        {% elif event.action == 'register' %}
+          Account registered
+        {% else %}
+          {{ event.action|title }}
+        {% endif %}
+      </div>
+      <div class="activity-meta">
+        {{ event.actor }}
+        {% if event.target %} · {{ event.target }}{% endif %}
+      </div>
+    </div>
+    <div class="activity-time">{{ event.timestamp|timesince }} ago</div>
+  </div>
+  {% empty %}
+  <div class="activity-item">
+    <div class="activity-content">
+      <div class="activity-description" style="color: var(--text-muted);">No recent activity</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
