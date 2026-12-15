@@ -1,42 +1,124 @@
-{% extends "base.html" %}
-{% block title %}Dashboard{% endblock %}
-{% block content %}
-<div class="container py-4">
-  <div class="d-flex justify-content-between align-items-center mb-3">
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}{% block content %}
+<div class="container py-6">
+  <div class="d-flex justify-content-between align-items-center mb-6">
     <h1 class="h3 mb-0">{{ company.name }}</h1>
-    <a class="btn btn-gold" href="{% url 'postings:employer_posting_create' %}">New posting</a>
+    <a href="{% url 'postings:employer_posting_create' %}" class="btn btn-primary">New Posting</a>
   </div>
+  
   {% if awaiting_review %}
-    <div class="alert alert-info">{{ awaiting_review }} new application{{ awaiting_review|pluralize }} waiting for review.</div>
+    <div class="alert alert-info">
+      <div class="d-flex align-items-start">
+        <i class="bi bi-info-circle-fill me-3 mt-1"></i>
+        <div>
+          <h5 class="mb-1">New Applications Waiting</h5>
+          <p class="mb-0">{{ awaiting_review }} application{{ awaiting_review|pluralize }} waiting for your review.</p>
+        </div>
+      </div>
+    </div>
   {% endif %}
-  <h2 class="h6">Postings by status</h2>
-  {% include "dashboards/_status_cards.html" with rows=posting_status_rows %}
-  <h2 class="h6">Applications by status</h2>
-  {% include "dashboards/_status_cards.html" with rows=application_status_rows %}
-
-  <h2 class="h6">Your postings</h2>
-  <table class="table table-hover align-middle">
-    <thead><tr><th>Title</th><th>Status</th><th>Applicants</th><th>New</th><th>Filled</th><th></th></tr></thead>
-    <tbody>
-    {% for p in postings %}
-      <tr>
-        <td><a href="{% url 'postings:employer_posting_detail' p.pk %}">{{ p.title }}</a></td>
-        <td>{{ p.get_status_display }}</td><td>{{ p.applicants }}</td><td>{{ p.new_applicants }}</td>
-        <td>{{ p.selected }} / {{ p.positions }}</td>
-        <td><a class="btn btn-sm btn-outline-secondary" href="{% url 'applications:employer_posting_applications' p.pk %}">Applicants</a></td>
-      </tr>
-    {% empty %}<tr><td colspan="6" class="text-muted">No postings yet.</td></tr>{% endfor %}
-    </tbody>
-  </table>
-
-  <h2 class="h6">Recent applications</h2>
-  <ul class="list-group">
-    {% for a in recent %}
-      <li class="list-group-item d-flex justify-content-between">
-        <a href="{% url 'applications:employer_application_detail' a.pk %}">{{ a.snapshot.full_name }} · {{ a.posting.title }}</a>
-        <span class="text-muted small">{{ a.get_status_display }}</span>
-      </li>
-    {% empty %}<li class="list-group-item text-muted">No applications yet.</li>{% endfor %}
-  </ul>
+  
+  <!-- Quick Stats -->
+  <div class="row g-4 mb-6">
+    <div class="col-6 col-md-3">
+      <div class="card h-100 p-4 text-center">
+        <div class="mb-2" style="font-size: 2rem; font-weight: var(--font-weight-bold); color: var(--brand-primary);">{{ posting_status_rows.0.count }}</div>
+        <div class="text-muted small">Open Postings</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card h-100 p-4 text-center">
+        <div class="mb-2" style="font-size: 2rem; font-weight: var(--font-weight-bold); color: var(--warning);">{{ posting_status_rows.1.count }}</div>
+        <div class="text-muted small">Closed Postings</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card h-100 p-4 text-center">
+        <div class="mb-2" style="font-size: 2rem; font-weight: var(--font-weight-bold); color: var(--brand-primary);">{{ application_status_rows.0.count }}</div>
+        <div class="text-muted small">Total Applications</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card h-100 p-4 text-center">
+        <div class="mb-2" style="font-size: 2rem; font-weight: var(--font-weight-bold); color: var(--success);">{{ application_status_rows.3.count }}</div>
+        <div class="text-muted small">Selected Candidates</div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Your Postings -->
+  <div class="card mb-6">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h3 class="h6 mb-0">Your Postings</h3>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Title</th>
+            <th>Status</th>
+            <th>Deadline</th>
+            <th>Applicants</th>
+            <th>Filled</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in postings %}
+            <tr>
+              <td>
+                <a href="{% url 'postings:employer_posting_detail' p.pk %}" style="color: var(--brand-deep); font-weight: var(--font-weight-medium);">{{ p.title }}</a>
+                {% if p.status == 'PENDING_REVIEW' %}<span class="badge bg-warning text-dark ms-2">Review</span>{% endif %}
+              </td>
+              <td>
+                {% include "applications/_badge.html" with status=p.status label=p.get_status_display %}
+              </td>
+              <td>{{ p.deadline|date:"M d, Y" }}</td>
+              <td>{{ p.applicants }}</td>
+              <td>
+                {{ p.selected }} <span class="text-muted">/</span> {{ p.positions }}
+              </td>
+              <td class="text-end">
+                <a href="{% url 'applications:employer_posting_applications' p.pk %}" class="btn btn-sm btn-outline-primary me-2">Applicants</a>
+                <a href="{% url 'postings:employer_posting_detail' p.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="text-center text-muted py-4">
+                <i class="bi bi-briefcase" style="font-size: 2rem; display: block; margin-bottom: 1rem; opacity: 0.3;"></i>
+                No postings yet. <a href="{% url 'postings:employer_posting_create' %}" class="link-primary">Create your first posting</a>.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  
+  <!-- Recent Applications -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="h6 mb-0">Recent Applications</h3>
+    </div>
+    <div class="card-body">
+      {% if recent %}
+        <ul class="list-group list-group-flush">
+          {% for a in recent %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <a href="{% url 'applications:employer_application_detail' a.pk %}" style="color: var(--brand-deep); font-weight: var(--font-weight-medium);">{{ a.snapshot.full_name }}</a>
+                <span class="text-muted small">· {{ a.posting.title }}</span>
+              </div>
+              {% include "applications/_badge.html" with status=a.status label=a.get_status_display %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="text-center py-4">
+          <p class="text-muted mb-0">No applications yet.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
 </div>
 {% endblock %}

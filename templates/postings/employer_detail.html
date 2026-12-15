@@ -1,23 +1,130 @@
-{% extends "base.html" %}
-{% block title %}{{ posting.title }}{% endblock %}
-{% block content %}
-<div class="container py-4" style="max-width: 800px;">
-  <a class="small" href="{% url 'postings:employer_posting_list' %}">&larr; My postings</a>
-  <h1 class="h3 mt-2">{{ posting.title }} <span class="badge text-bg-secondary fs-6">{{ posting.get_status_display }}</span></h1>
-  {% if posting.status == "REJECTED" %}<div class="alert alert-danger">Rejected: {{ posting.rejection_reason }}</div>{% endif %}
-  {% if posting.status == "PENDING_APPROVAL" %}<div class="alert alert-warning">Waiting for officer review. Students cannot see it yet.</div>{% endif %}
-  {% include "postings/_facts.html" %}
-  <div class="d-flex gap-2 flex-wrap">
-    <a class="btn btn-outline-primary" href="{% url 'applications:employer_posting_applications' posting.pk %}">Applicants</a>
-    {% if posting.status != "CLOSED" %}
-      <a class="btn btn-outline-primary" href="{% url 'postings:employer_posting_edit' posting.pk %}">Edit</a>
-    {% endif %}
-    {% if posting.status == "DRAFT" or posting.status == "REJECTED" %}
-      <form method="post" action="{% url 'postings:employer_posting_submit' posting.pk %}">{% csrf_token %}<button class="btn btn-primary">Submit for approval</button></form>
-    {% endif %}
-    {% if posting.status != "CLOSED" %}
-      <form method="post" action="{% url 'postings:employer_posting_close' posting.pk %}">{% csrf_token %}<button class="btn btn-outline-danger">Close posting</button></form>
-    {% endif %}
+{% extends "base.html" %}{% block title %}{{ posting.title }}{% endblock %}{% block content %}
+<div class="container py-6" style="max-width: 960px;">
+  <!-- Back Link -->
+  <a href="{% url 'postings:employer_posting_list' %}" class="mb-4" style="color: var(--brand-primary);">
+    <i class="bi bi-arrow-left me-2"></i>Back to postings
+  </a>
+  
+  <div class="row g-5">
+    <!-- Main Content -->
+    <div class="col-lg-8">
+      <!-- Header -->
+      <div class="mb-6">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <h1 class="h3 mb-2" style="color: var(--brand-deep);">{{ posting.title }}</h1>
+            <div class="text-muted">
+              <i class="bi bi-building me-2"></i>
+              <a href="#" style="color: var(--brand-primary);">{{ posting.company.name }}</a>
+            </div>
+          </div>
+          <span class="badge bg-{{ posting.status|yesno:'success,warning,danger,secondary' }} text-{{ posting.status|yesno:'white,dark,white,light' }} px-4 py-2">
+            {{ posting.get_status_display }}
+          </span>
+        </div>
+        
+        <div class="d-flex flex-wrap gap-4 text-muted small mb-4">
+          <span><i class="bi bi-geo-alt me-2"></i>{{ posting.location }}</span>
+          <span><i class="bi bi-briefcase me-2"></i>{{ posting.get_work_mode_display }}</span>
+          <span><i class="bi bi-cash me-2"></i>{{ posting.stipend|default:"Unspecified" }}</span>
+          <span><i class="bi bi-calendar me-2"></i>Deadline: {{ posting.deadline|date:"M d, Y" }}</span>
+        </div>
+        
+        <!-- Quick Stats -->
+        <div class="row g-4 mb-6">
+          <div class="col-6 col-md-3">
+            <div class="card text-center p-3">
+              <div class="mb-1" style="font-size: 1.75rem; font-weight: var(--font-weight-bold); color: var(--brand-primary);">{{ posting.positions }}</div>
+              <div class="text-muted small">Positions</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="card text-center p-3">
+              <div class="mb-1" style="font-size: 1.75rem; font-weight: var(--font-weight-bold); color: var(--brand-primary);">{{ posting.applicants }}</div>
+              <div class="text-muted small">Applicants</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="card text-center p-3">
+              <div class="mb-1" style="font-size: 1.75rem; font-weight: var(--font-weight-bold); color: var(--success);">{{ posting.selected }}</div>
+              <div class="text-muted small">Selected</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="card text-center p-3">
+              <div class="mb-1" style="font-size: 1.75rem; font-weight: var(--font-weight-bold); color: var(--warning);">{{ posting.new_applicants }}</div>
+              <div class="text-muted small">New</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="d-flex flex-wrap gap-3 mb-6">
+          <a href="{% url 'applications:employer_posting_applications' posting.pk %}" class="btn btn-primary">View Applicants</a>
+          <a href="{% url 'postings:employer_posting_edit' posting.pk %}" class="btn btn-outline-primary">Edit Posting</a>
+          {% if posting.status == 'APPROVED' %}
+            <button type="button" class="btn btn-outline-danger" onclick="document.getElementById('closeForm').submit();">Close Posting</button>
+            <form id="closeForm" method="post" action="{% url 'postings:employer_posting_close' posting.pk %}" class="d-none">
+              {% csrf_token %}
+            </form>
+          {% endif %}
+        </div>
+      </div>
+      
+      <!-- Description -->
+      <div class="card border-0 shadow-sm mb-6">
+        <div class="card-body">
+          <h3 class="h6 mb-4" style="color: var(--brand-deep);">Position Description</h3>
+          <div class="text-muted">{{ posting.description|linebreaks }}</div>
+        </div>
+      </div>
+      
+      <!-- Requirements -->
+      <div class="card border-0 shadow-sm mb-6">
+        <div class="card-body">
+          <h3 class="h6 mb-4" style="color: var(--brand-deep);">Requirements</h3>
+          
+          <div class="row g-4">
+            <div class="col-md-6">
+              <h4 class="h6 mb-3">Required Skills</h4>
+              <div class="d-flex flex-wrap gap-2">
+                {% for s in posting.required_skills.all %}<span class="badge bg-light text-muted px-3 py-2">{{ s.name }}</span>{% empty %}<span class="text-muted">Not specified</span>{% endfor %}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <h4 class="h6 mb-3">Qualifications</h4>
+              <p class="text-muted mb-0">{{ posting.qualifications|default:"Not specified" }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm sticky-top" style="top: 80px;">
+        <div class="card-body">
+          <h4 class="h6 mb-4" style="color: var(--brand-deep);">Posting Details</h4>
+          
+          <div class="mb-4">
+            <h5 class="h6 small text-muted mb-2">Status Information</h5>
+            <ul class="list-unstyled">
+              <li class="mb-2"><strong>Status:</strong> {{ posting.get_status_display }}</li>
+              <li class="mb-2"><strong>Created:</strong> {{ posting.created_at|date:"M d, Y" }}</li>
+              <li class="mb-2"><strong>Deadline:</strong> {{ posting.deadline|date:"M d, Y, H:i" }}</li>
+              {% if posting.updated_at %}<li><strong>Updated:</strong> {{ posting.updated_at|date:"M d, Y" }}</li>{% endif %}
+            </ul>
+          </div>
+          
+          {% if posting.deadline_passed %}
+            <div class="alert alert-warning">
+              <i class="bi bi-exclamation-triangle me-2"></i>
+              <strong>This posting has closed.</strong>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}

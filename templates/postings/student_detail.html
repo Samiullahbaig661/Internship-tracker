@@ -1,24 +1,138 @@
-{% extends "base.html" %}
-{% block title %}{{ posting.title }}{% endblock %}
-{% block content %}
-<div class="container py-4" style="max-width: 800px;">
-  <a class="small" href="{% url 'postings:browse' %}">&larr; All internships</a>
-  <h1 class="h3 mt-2">{{ posting.title }}</h1>
-  {% include "postings/_facts.html" %}
-  {% if application %}
-    <div class="alert alert-info">You applied on {{ application.applied_at|date:"d M Y" }}. Status: {{ application.get_status_display }}.
-      <a href="{% url 'applications:student_application_detail' application.pk %}">View application</a></div>
-  {% elif missing %}
-    <div class="alert alert-warning">Complete your profile before applying: {{ missing|join:", " }}.
-      <a href="{% url 'student_profile' %}">Open profile</a></div>
-  {% else %}
-    <form method="post" action="{% url 'applications:apply' posting.pk %}" class="mt-3">
-      {% csrf_token %}
-      <label class="form-label" for="{{ apply_form.cover_note.id_for_label }}">Cover note (optional)</label>
-      {{ apply_form.cover_note }}
-      <div class="form-text mb-2">Your current profile and CV version are saved with this application and cannot be changed afterwards.</div>
-      <button class="btn btn-gold">Apply</button>
-    </form>
-  {% endif %}
+{% extends "base.html" %}{% block title %}{{ posting.title }}{% endblock %}{% block content %}
+<div class="container py-6" style="max-width: 960px;">
+  <!-- Back Link -->
+  <a href="{% url 'postings:browse' %}" class="mb-4" style="color: var(--brand-primary);">
+    <i class="bi bi-arrow-left me-2"></i>Back to internships
+  </a>
+  
+  <div class="row g-5">
+    <!-- Main Content -->
+    <div class="col-lg-8">
+      <!-- Header -->
+      <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <h1 class="h3 mb-2" style="color: var(--brand-deep);">{{ posting.title }}</h1>
+            <div class="text-muted">
+              <i class="bi bi-building me-2"></i>
+              <a href="#" style="color: var(--brand-primary);">{{ posting.company.name }}</a>
+              {% if posting.company.is_approved %}<span class="badge bg-success ms-2">Approved</span>{% elif posting.company.is_rejected %}<span class="badge bg-danger ms-2">Rejected</span>{% else %}<span class="badge bg-warning text-dark ms-2">Pending</span>{% endif %}
+            </div>
+          </div>
+          <span class="badge bg-light text-muted px-3 py-2">
+            <i class="bi bi-geo-alt me-2"></i>{{ posting.location }}
+          </span>
+        </div>
+        
+        <div class="d-flex flex-wrap gap-4 text-muted small mb-4">
+          <span><i class="bi bi-clock me-2"></i>Deadline: {{ posting.deadline|date:"M d, Y, H:i" }}</span>
+          <span><i class="bi bi-briefcase me-2"></i>{{ posting.get_work_mode_display }}</span>
+          <span><i class="bi bi-cash me-2"></i>{{ posting.stipend|default:"Unspecified" }}</span>
+        </div>
+        
+        {% if application %}
+          <div class="alert alert-info">
+            <div class="d-flex align-items-start">
+              <i class="bi bi-check-circle-fill me-3 mt-1"></i>
+              <div>
+                <h5 class="mb-2">Application Submitted</h5>
+                <p class="mb-2">You applied on {{ application.applied_at|date:"M d, Y" }}. Current status: 
+                  <strong>{{ application.get_status_display }}</strong>
+                </p>
+                <a href="{% url 'applications:student_application_detail' application.pk %}" class="btn btn-outline-primary btn-sm">View Application</a>
+              </div>
+            </div>
+          </div>
+        {% elif missing %}
+          <div class="alert alert-warning">
+            <div class="d-flex align-items-start">
+              <i class="bi bi-exclamation-triangle-fill me-3 mt-1"></i>
+              <div>
+                <h5 class="mb-2">Complete Your Profile</h5>
+                <p class="mb-2">You need to complete: {{ missing|join:", " }}</p>
+                <a href="{% url 'student_profile' %}" class="btn btn-warning btn-sm text-dark">Open Profile</a>
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <div class="card border-0 shadow-sm">
+            <div class="card-body">
+              <h3 class="h6 mb-4" style="color: var(--brand-deep);">Apply for this internship</h3>
+              <form method="post" action="{% url 'applications:apply' posting.pk %}">
+                {% csrf_token %}
+                <div class="mb-4">
+                  <label class="form-label" for="{{ apply_form.cover_note.id_for_label }}">Cover Note (Optional)</label>
+                  <textarea class="form-control" id="{{ apply_form.cover_note.id_for_label }}" name="cover_note" rows="4" placeholder="Tell us why you're a good fit for this opportunity...">{{ apply_form.cover_note.value|default:'' }}</textarea>
+                  <div class="form-text">Your current profile and CV version will be saved with this application.</div>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Application</button>
+              </form>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+      
+      <!-- Requirements -->
+      <div class="card border-0 shadow-sm mb-6">
+        <div class="card-body">
+          <h3 class="h5 mb-4" style="color: var(--brand-deep);">Requirements</h3>
+          
+          <div class="row g-4">
+            <div class="col-md-6">
+              <h4 class="h6 mb-3">Skills</h4>
+              <div class="d-flex flex-wrap gap-2">
+                {% for s in posting.required_skills.all %}<span class="badge bg-light text-muted px-3 py-2">{{ s.name }}</span>{% empty %}<span class="text-muted">Not specified</span>{% endfor %}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <h4 class="h6 mb-3">Qualifications</h4>
+              <p class="text-muted mb-0">{{ posting.qualifications|default:"Not specified" }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Description -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <h3 class="h5 mb-4" style="color: var(--brand-deep);">Description</h3>
+          <div class="text-muted">{{ posting.description|linebreaks }}</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm sticky-top" style="top: 80px;">
+        <div class="card-body">
+          <h4 class="h6 mb-4" style="color: var(--brand-deep);">Posting Details</h4>
+          
+          <div class="mb-4">
+            <h5 class="h6 small text-muted mb-2">Company</h5>
+            <p class="mb-0">{{ posting.company.name }}</p>
+            {% if posting.company.description %}
+              <p class="text-muted small mt-2">{{ posting.company.description|truncatechars:100 }}</p>
+            {% endif %}
+          </div>
+          
+          <div class="mb-4">
+            <h5 class="h6 small text-muted mb-2">Position Details</h5>
+            <ul class="list-unstyled">
+              <li class="mb-2"><strong>Status:</strong> {{ posting.get_status_display }}</li>
+              <li class="mb-2"><strong>Positions:</strong> {{ posting.positions }}</li>
+              <li class="mb-2"><strong>Deadline:</strong> {{ posting.deadline|date:"M d, Y" }}</li>
+              <li><strong>Work Mode:</strong> {{ posting.get_work_mode_display }}</li>
+            </ul>
+          </div>
+          
+          {% if posting.deadline_passed %}
+            <div class="alert alert-warning">
+              <strong>This posting has closed.</strong>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}

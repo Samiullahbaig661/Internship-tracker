@@ -1,36 +1,91 @@
-{% extends "base.html" %}
-{% block title %}Audit log{% endblock %}
-{% block content %}
-<div class="container py-4">
-  <h1 class="h3 mb-3">Audit log</h1>
-  <form method="get" class="row g-2 mb-3">
-    <div class="col-md-3">{{ form.action }}</div>
-    <div class="col-md-3">{{ form.actor }}</div>
-    <div class="col-md-2">{{ form.role }}</div>
-    <div class="col-md-2">{{ form.date_from }}</div>
-    <div class="col-md-2">{{ form.date_to }}</div>
-    <div class="col-12 d-flex gap-2">
-      <button class="btn btn-primary">Filter</button>
-      <a class="btn btn-outline-secondary" href="{% url 'audit:log_list' %}">Reset</a>
-    </div>
-    {% for errors in form.errors.values %}{% for e in errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}{% endfor %}
-  </form>
-  <div class="table-responsive">
-  <table class="table table-sm align-middle">
-    <thead><tr><th>When</th><th>Action</th><th>Actor</th><th>Role</th><th>Target</th><th>Details</th><th>IP</th></tr></thead>
-    <tbody>
-    {% for e in page %}
-      <tr>
-        <td class="text-nowrap">{{ e.created_at|date:"d M Y H:i:s" }}</td>
-        <td>{{ e.action }}</td><td>{{ e.actor.email|default:"-" }}</td><td>{{ e.actor_role|default:"-" }}</td>
-        <td>{% if e.target_type %}{{ e.target_type }} #{{ e.target_id }}{% else %}-{% endif %}</td>
-        <td class="small text-muted">{{ e.metadata|truncatechars:120 }}</td>
-        <td>{{ e.ip_address|default:"-" }}</td>
-      </tr>
-    {% empty %}<tr><td colspan="7" class="text-muted">No events match.</td></tr>{% endfor %}
-    </tbody>
-  </table>
+{% extends "base.html" %}{% block title %}Audit log{% endblock %}{% block content %}
+<div class="container py-6">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-6">
+    <h1 class="h3 mb-4 mb-md-0">Audit Log</h1>
   </div>
+  
+  <!-- Filters -->
+  <div class="card mb-6">
+    <div class="card-body">
+      <form method="get" class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label small text-muted mb-1">Action</label>
+          {{ form.action }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small text-muted mb-1">Actor</label>
+          {{ form.actor }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small text-muted mb-1">Role</label>
+          {{ form.role }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small text-muted mb-1">From</label>
+          {{ form.date_from }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small text-muted mb-1">To</label>
+          {{ form.date_to }}
+        </div>
+        <div class="col-12 d-flex gap-2 align-items-end">
+          <button class="btn btn-primary">Filter</button>
+          <a class="btn btn-outline-secondary" href="{% url 'audit:log_list' %}">Reset</a>
+        </div>
+        {% for errors in form.errors.values %}{% for e in errors %}<div class="col-12 text-danger small">{{ e }}</div>{% endfor %}{% endfor %}
+      </form>
+    </div>
+  </div>
+  
+  <!-- Audit Log Table -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="width: 150px;">When</th>
+            <th>Action</th>
+            <th style="width: 15%;">Actor</th>
+            <th style="width: 10%;">Role</th>
+            <th>Target</th>
+            <th>Details</th>
+            <th style="width: 120px;">IP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in page %}
+            <tr>
+              <td class="text-muted small" style="font-family: monospace;">{{ e.created_at|date:"Y-m-d H:i:s" }}</td>
+              <td>
+                {% if e.action == 'COMPANY_APPROVED' %}<i class="bi bi-check-circle text-success me-2"></i>{% elif e.action == 'COMPANY_REJECTED' %}<i class="bi bi-x-circle text-danger me-2"></i>{% elif e.action == 'APPLICATION_SELECTED' %}<i class="bi bi-trophy text-warning me-2"></i>{% else %}<i class="bi bi-shield-check text-muted me-2"></i>{% endif %}
+                {{ e.action }}
+              </td>
+              <td>{{ e.actor.email|default:"-" }}</td>
+              <td>
+                <span class="badge bg-{{ e.actor_role|yesno:'primary,info,warning,danger' }} text-{{ e.actor_role|yesno:'white,light,dark,white' }}">
+                  {{ e.actor_role|default:"-" }}
+                </span>
+              </td>
+              <td>
+                {% if e.target_type %}{{ e.target_type }} #{{ e.target_id }}{% else %}-{% endif %}
+              </td>
+              <td class="small text-muted">{{ e.metadata|truncatechars:150 }}</td>
+              <td>{{ e.ip_address|default:"-" }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" class="text-center text-muted py-5">
+                <i class="bi bi-shield-lock" style="font-size: 3rem; display: block; margin-bottom: 1rem; opacity: 0.3;"></i>
+                No events match your criteria.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  
+  <!-- Pagination -->
   {% include "postings/_pager.html" %}
 </div>
 {% endblock %}
