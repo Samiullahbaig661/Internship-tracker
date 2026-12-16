@@ -1,138 +1,95 @@
-{% extends "base.html" %}{% block title %}{{ posting.title }}{% endblock %}{% block content %}
-<div class="container py-6" style="max-width: 960px;">
-  <!-- Back Link -->
-  <a href="{% url 'postings:browse' %}" class="mb-4" style="color: var(--brand-primary);">
-    <i class="bi bi-arrow-left me-2"></i>Back to internships
-  </a>
-  
-  <div class="row g-5">
-    <!-- Main Content -->
-    <div class="col-lg-8">
-      <!-- Header -->
-      <div class="mb-5">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <div>
-            <h1 class="h3 mb-2" style="color: var(--brand-deep);">{{ posting.title }}</h1>
-            <div class="text-muted">
-              <i class="bi bi-building me-2"></i>
-              <a href="#" style="color: var(--brand-primary);">{{ posting.company.name }}</a>
-              {% if posting.company.is_approved %}<span class="badge bg-success ms-2">Approved</span>{% elif posting.company.is_rejected %}<span class="badge bg-danger ms-2">Rejected</span>{% else %}<span class="badge bg-warning text-dark ms-2">Pending</span>{% endif %}
-            </div>
-          </div>
-          <span class="badge bg-light text-muted px-3 py-2">
-            <i class="bi bi-geo-alt me-2"></i>{{ posting.location }}
-          </span>
-        </div>
-        
-        <div class="d-flex flex-wrap gap-4 text-muted small mb-4">
-          <span><i class="bi bi-clock me-2"></i>Deadline: {{ posting.deadline|date:"M d, Y, H:i" }}</span>
-          <span><i class="bi bi-briefcase me-2"></i>{{ posting.get_work_mode_display }}</span>
-          <span><i class="bi bi-cash me-2"></i>{{ posting.stipend|default:"Unspecified" }}</span>
-        </div>
-        
-        {% if application %}
-          <div class="alert alert-info">
-            <div class="d-flex align-items-start">
-              <i class="bi bi-check-circle-fill me-3 mt-1"></i>
-              <div>
-                <h5 class="mb-2">Application Submitted</h5>
-                <p class="mb-2">You applied on {{ application.applied_at|date:"M d, Y" }}. Current status: 
-                  <strong>{{ application.get_status_display }}</strong>
-                </p>
-                <a href="{% url 'applications:student_application_detail' application.pk %}" class="btn btn-outline-primary btn-sm">View Application</a>
-              </div>
-            </div>
-          </div>
-        {% elif missing %}
-          <div class="alert alert-warning">
-            <div class="d-flex align-items-start">
-              <i class="bi bi-exclamation-triangle-fill me-3 mt-1"></i>
-              <div>
-                <h5 class="mb-2">Complete Your Profile</h5>
-                <p class="mb-2">You need to complete: {{ missing|join:", " }}</p>
-                <a href="{% url 'student_profile' %}" class="btn btn-warning btn-sm text-dark">Open Profile</a>
-              </div>
-            </div>
-          </div>
-        {% else %}
-          <div class="card border-0 shadow-sm">
-            <div class="card-body">
-              <h3 class="h6 mb-4" style="color: var(--brand-deep);">Apply for this internship</h3>
-              <form method="post" action="{% url 'applications:apply' posting.pk %}">
-                {% csrf_token %}
-                <div class="mb-4">
-                  <label class="form-label" for="{{ apply_form.cover_note.id_for_label }}">Cover Note (Optional)</label>
-                  <textarea class="form-control" id="{{ apply_form.cover_note.id_for_label }}" name="cover_note" rows="4" placeholder="Tell us why you're a good fit for this opportunity...">{{ apply_form.cover_note.value|default:'' }}</textarea>
-                  <div class="form-text">Your current profile and CV version will be saved with this application.</div>
-                </div>
-                <button type="submit" class="btn btn-primary">Submit Application</button>
-              </form>
-            </div>
-          </div>
-        {% endif %}
-      </div>
-      
-      <!-- Requirements -->
-      <div class="card border-0 shadow-sm mb-6">
-        <div class="card-body">
-          <h3 class="h5 mb-4" style="color: var(--brand-deep);">Requirements</h3>
-          
-          <div class="row g-4">
-            <div class="col-md-6">
-              <h4 class="h6 mb-3">Skills</h4>
-              <div class="d-flex flex-wrap gap-2">
-                {% for s in posting.required_skills.all %}<span class="badge bg-light text-muted px-3 py-2">{{ s.name }}</span>{% empty %}<span class="text-muted">Not specified</span>{% endfor %}
-              </div>
-            </div>
-            <div class="col-md-6">
-              <h4 class="h6 mb-3">Qualifications</h4>
-              <p class="text-muted mb-0">{{ posting.qualifications|default:"Not specified" }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      <!-- Description -->
-      <div class="card border-0 shadow-sm">
-        <div class="card-body">
-          <h3 class="h5 mb-4" style="color: var(--brand-deep);">Description</h3>
-          <div class="text-muted">{{ posting.description|linebreaks }}</div>
+{% extends "layouts/app_shell.html" %}
+{% load icons %}
+
+{% block title %}{{ posting.title }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'postings:browse' %}" class="back-link">
+  {% icon 'arrow-left' %}
+  Back to internships
+</a>
+
+<div class="header-row">
+  <div>
+    <h1 class="page-title">{{ posting.title }}</h1>
+    <p class="page-description">{{ posting.company.name }}</p>
+  </div>
+  <span class="skill-chip">{{ posting.get_work_mode_display }}</span>
+</div>
+
+<div class="fact-row">
+  <span>{% icon 'map-pin' %} {{ posting.location }}</span>
+  <span>{% icon 'clock' %} {{ posting.duration_weeks }} weeks</span>
+  <span>{% icon 'banknote' %} {% if posting.stipend %}PKR {{ posting.stipend }} / month{% else %}Unpaid / not stated{% endif %}</span>
+  <span>{% icon 'calendar' %} Apply by {{ posting.deadline|date:"d M Y, H:i" }}</span>
+  <span>{% icon 'users' %} {{ posting.positions }} position{{ posting.positions|pluralize }}</span>
+</div>
+
+<div class="detail-grid">
+  <div>
+    {% if application %}
+    <div class="callout callout-info">
+      {% icon 'check-circle' %}
+      <div>
+        <strong>Application submitted</strong>
+        You applied on {{ application.applied_at|date:"d M Y" }}. Current status: {{ application.get_status_display }}.
+        <div style="margin-top: var(--space-3);">
+          <a class="btn-secondary btn-sm" href="{% url 'applications:student_application_detail' application.pk %}">View application</a>
         </div>
       </div>
     </div>
-    
-    <!-- Sidebar -->
-    <div class="col-lg-4">
-      <div class="card border-0 shadow-sm sticky-top" style="top: 80px;">
-        <div class="card-body">
-          <h4 class="h6 mb-4" style="color: var(--brand-deep);">Posting Details</h4>
-          
-          <div class="mb-4">
-            <h5 class="h6 small text-muted mb-2">Company</h5>
-            <p class="mb-0">{{ posting.company.name }}</p>
-            {% if posting.company.description %}
-              <p class="text-muted small mt-2">{{ posting.company.description|truncatechars:100 }}</p>
-            {% endif %}
-          </div>
-          
-          <div class="mb-4">
-            <h5 class="h6 small text-muted mb-2">Position Details</h5>
-            <ul class="list-unstyled">
-              <li class="mb-2"><strong>Status:</strong> {{ posting.get_status_display }}</li>
-              <li class="mb-2"><strong>Positions:</strong> {{ posting.positions }}</li>
-              <li class="mb-2"><strong>Deadline:</strong> {{ posting.deadline|date:"M d, Y" }}</li>
-              <li><strong>Work Mode:</strong> {{ posting.get_work_mode_display }}</li>
-            </ul>
-          </div>
-          
-          {% if posting.deadline_passed %}
-            <div class="alert alert-warning">
-              <strong>This posting has closed.</strong>
-            </div>
-          {% endif %}
+    {% elif missing %}
+    <div class="callout callout-warning">
+      {% icon 'alert-triangle' %}
+      <div>
+        <strong>Complete your profile before applying</strong>
+        Still needed: {{ missing|join:", " }}.
+        <div style="margin-top: var(--space-3);">
+          <a class="btn-secondary btn-sm" href="{% url 'student_profile' %}">Open profile</a>
         </div>
+      </div>
+    </div>
+    {% else %}
+    <form method="post" action="{% url 'applications:apply' posting.pk %}" class="panel">
+      {% csrf_token %}
+      <h2 class="panel-title">Apply for this internship</h2>
+      <div class="form-group">
+        <label class="form-label" for="{{ apply_form.cover_note.id_for_label }}">Cover note</label>
+        {{ apply_form.cover_note }}
+        <div class="form-text">Optional. Your current profile and latest CV are saved with the application.</div>
+        {% for error in apply_form.cover_note.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+      </div>
+      <button type="submit" class="btn-primary">Submit application</button>
+    </form>
+    {% endif %}
+
+    <div class="panel">
+      <h2 class="panel-title">Description</h2>
+      <div class="prose">{{ posting.description|linebreaks }}</div>
+    </div>
+    <div class="panel">
+      <h2 class="panel-title">Required skills</h2>
+      <div class="skill-list">
+        {% for s in posting.required_skills.all %}
+          <span class="skill-chip">{{ s.name }}</span>
+        {% empty %}
+          <span class="prose">Not specified</span>
+        {% endfor %}
       </div>
     </div>
   </div>
+  <aside>
+    <div class="panel">
+      <h2 class="panel-title">Company</h2>
+      <div class="prose">
+        <strong style="color: var(--text-primary);">{{ posting.company.name }}</strong>
+        {% if posting.company.industry %}<div>{{ posting.company.industry }}</div>{% endif %}
+        <div>{{ posting.company.location }}</div>
+        {% if posting.company.description %}
+          <div style="margin-top: var(--space-3);">{{ posting.company.description|truncatechars:180 }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </aside>
 </div>
 {% endblock %}

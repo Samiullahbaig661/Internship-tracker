@@ -1,20 +1,37 @@
-{% extends "base.html" %}
+{% extends "layouts/app_shell.html" %}
+{% load icons %}
+
 {% block title %}Application{% endblock %}
+
 {% block content %}
-<div class="container py-4" style="max-width: 800px;">
-  <a class="small" href="{% url 'applications:student_application_list' %}">&larr; My applications</a>
-  <h1 class="h3 mt-2">{{ application.posting.title }}
-    {% include "applications/_badge.html" with status=application.status label=application.get_status_display %}</h1>
-  <p class="text-muted">{{ application.posting.company.name }} · applied {{ application.applied_at|date:"d M Y, H:i" }}</p>
-  {% include "applications/_interview.html" %}
-  <h2 class="h6">What you submitted</h2>
-  {% include "applications/_snapshot.html" %}
-  {% include "applications/_history.html" %}
-  {% if can_withdraw %}
-    <form method="post" action="{% url 'applications:student_application_withdraw' application.pk %}"
-          onsubmit="return confirm('Withdraw this application? You cannot reapply.');">
-      {% csrf_token %}<button class="btn btn-outline-danger">Withdraw application</button>
-    </form>
-  {% endif %}
+<a href="{% url 'applications:student_application_list' %}" class="back-link">
+  {% icon 'arrow-left' %}
+  My applications
+</a>
+
+<div class="header-row">
+  <div>
+    <h1 class="page-title">{{ application.posting.title }}</h1>
+    <p class="page-description">{{ application.posting.company.name }} · applied {{ application.applied_at|date:"d M Y, H:i" }}</p>
+  </div>
+  <span class="status-badge {{ application.status|lower }}">{{ application.get_status_display }}</span>
 </div>
+
+{% include "applications/_interview.html" %}
+
+<div class="panel">
+  <h2 class="panel-title">What you submitted</h2>
+  {% include "applications/_snapshot.html" %}
+</div>
+
+<div class="panel">
+  {% include "applications/_history.html" %}
+</div>
+
+{% if can_withdraw %}
+<form method="post" action="{% url 'applications:student_application_withdraw' application.pk %}" onsubmit="return confirm('Withdraw this application? You cannot reapply.');">
+  {% csrf_token %}
+  <button type="submit" class="btn-danger">Withdraw application</button>
+</form>
+{% endif %}
 {% endblock %}
