@@ -86,7 +86,9 @@
   <strong>{{ totals.selected }} of {{ totals.positions }}</strong> positions filled (<strong>{{ totals.fill_rate }}%</strong>) across approved and closed postings. 
   <strong>{{ totals.placed_students }} of {{ totals.total_students }}</strong> students placed.
 </div>
-
+<div style="margin-bottom: var(--space-4);">
+  <a class="btn-primary" href="{% url 'placement_export_csv' %}{% if querystring %}?{{ querystring }}{% endif %}">Download CSV</a>
+</div>
 <!-- Filter Form -->
 <form method="get" class="filter-form">
   <input type="text" name="q" value="{{ q }}" placeholder="Search by title or company name">

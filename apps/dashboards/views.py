@@ -1,9 +1,14 @@
+import csv
+
 from django.core.paginator import Paginator
+from django.http import HttpResponse
 from django.shortcuts import render
+from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.accounts.permissions import require_role
 from apps.audit.models import AuditLog
+from apps.audit.services import record_event
 from apps.employers.permissions import require_approved_company
 from apps.postings.models import Posting
 
@@ -85,3 +90,62 @@ def placement_summary(request):
             "querystring": query.urlencode(),
         },
     )
+
+
+CSV_HEADERS = [
+    "Posting",
+    "Company",
+    "Status",
+    "Positions",
+    "Applicants",
+    "Selected",
+    "Fill rate (%)",
+    "Deadline",
+]
+
+
+def _csv_safe(value):
+    """Stop spreadsheet formula injection from user-entered text."""
+    text = str(value)
+    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
+
+
+@require_role(User.Role.OFFICER)
+def placement_export_csv(request):
+    status = request.GET.get("status", "")
+    q = request.GET.get("q", "").strip()[:100]
+    rows = list(services.placement_rows(status, q))
+
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    filename = f"placement-summary-{timezone.localdate():%Y-%m-%d}.csv"
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    response.write("\ufeff")  # BOM so Excel opens UTF-8 correctly
+    writer = csv.writer(response)
+    writer.writerow(CSV_HEADERS)
+    for p in rows:
+        fill = round(100 * p.selected / p.positions) if p.positions else 0
+        deadline = (
+            timezone.localtime(p.deadline).strftime("%Y-%m-%d %H:%M")
+            if p.deadline
+            else ""
+        )
+        writer.writerow(
+            [
+                _csv_safe(p.title),
+                _csv_safe(p.company.name),
+                p.get_status_display(),
+                p.positions,
+                p.applicants,
+                p.selected,
+                fill,
+                deadline,
+            ]
+        )
+
+    record_event(
+        request,
+        "placement_summary_exported",
+        actor=request.user,
+        metadata={"status": status, "q": q, "rows": len(rows)},
+    )
+    return response
