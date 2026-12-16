@@ -1,34 +1,70 @@
-{% extends "base.html" %}
+{% extends "layouts/app_shell.html" %}
+{% load static icons %}
+
 {% block title %}Notifications{% endblock %}
+
 {% block content %}
-<div class="container py-4" style="max-width: 760px;">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Notifications</h1>
-    <form method="post" action="{% url 'notifications:read_all' %}">
-      {% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Mark all as read</button>
-    </form>
-  </div>
-  <div class="btn-group mb-3">
-    <a class="btn btn-sm {% if not unread_only %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?">All</a>
-    <a class="btn btn-sm {% if unread_only %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?filter=unread">Unread</a>
-  </div>
-  <ul class="list-group mb-3">
-    {% for n in page %}
-      <li class="list-group-item {% if not n.is_read %}list-group-item-warning{% endif %}">
-        <div class="d-flex justify-content-between">
-          <strong>{{ n.title }}</strong>
-          <small class="text-muted">{{ n.created_at|date:"d M Y, H:i" }}</small>
-        </div>
-        <div>{{ n.body }}</div>
-        <form method="post" action="{% url 'notifications:open' n.pk %}" class="mt-1">
-          {% csrf_token %}
-          <button class="btn btn-link btn-sm p-0">{% if n.url %}Open{% else %}Mark as read{% endif %}</button>
-        </form>
-      </li>
-    {% empty %}
-      <li class="list-group-item text-muted">Nothing here yet.</li>
-    {% endfor %}
-  </ul>
-  {% include "postings/_pager.html" %}
+<div class="page-header">
+  <h1 class="page-title">Notifications</h1>
+  <p class="page-description">Stay updated with your internship activity.</p>
 </div>
+
+<div style="display: flex; gap: var(--space-3); margin-bottom: var(--space-6);">
+  <div class="page-tabs" style="border-bottom: none; margin-bottom: 0;">
+    <a href="?" class="tab-link {% if not unread_only %}active{% endif %}">All</a>
+    <a href="?filter=unread" class="tab-link {% if unread_only %}active{% endif %}">Unread</a>
+  </div>
+  <form method="post" action="{% url 'notifications:read_all' %}" style="margin-left: auto;">
+    {% csrf_token %}
+    <button type="submit" class="btn-secondary btn-sm">Mark all as read</button>
+  </form>
+</div>
+
+<div class="section-card">
+  <div class="section-body" style="padding: 0;">
+    {% for n in page %}
+      <div class="list-item" style="padding: var(--space-4) var(--space-5); {% if not n.is_read %}background: var(--ivory-cream);{% endif %}">
+        <div style="display: flex; justify-content: space-between; align-items-start; margin-bottom: var(--space-2);">
+          <strong style="color: var(--text-primary);">{{ n.title }}</strong>
+          <span style="font-size: var(--text-xs); color: var(--text-muted); white-space: nowrap; margin-left: var(--space-4);">
+            {{ n.created_at|date:"d M Y, H:i" }}
+          </span>
+        </div>
+        <div style="font-size: var(--text-sm); color: var(--text-secondary); margin-bottom: var(--space-2);">
+          {{ n.body }}
+        </div>
+        <form method="post" action="{% url 'notifications:open' n.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn-secondary btn-sm">
+            {% if n.url %}Open{% else %}Mark as read{% endif %}
+          </button>
+        </form>
+      </div>
+    {% empty %}
+      <div class="empty-state">
+        {% icon 'bell' %}
+        <div style="margin-top: var(--space-2);">Nothing here yet.</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Pagination -->
+{% if page.has_other_pages %}
+<div class="pagination">
+  {% if page.has_previous %}
+    <a class="page-link" href="?{% if unread_only %}filter=unread&{% endif %}page={{ page.previous_page_number }}">Previous</a>
+  {% else %}
+    <span class="page-link disabled">Previous</span>
+  {% endif %}
+  
+  <span class="page-link disabled">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+  
+  {% if page.has_next %}
+    <a class="page-link" href="?{% if unread_only %}filter=unread&{% endif %}page={{ page.next_page_number }}">Next</a>
+  {% else %}
+    <span class="page-link disabled">Next</span>
+  {% endif %}
+</div>
+{% endif %}
 {% endblock %}
