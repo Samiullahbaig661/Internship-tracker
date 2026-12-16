@@ -53,28 +53,33 @@ Out of scope: automated candidate ranking, external job-platform integrations, b
 
 Requirements: Docker Desktop with Docker Compose v2.
 
-### Option 1: Deploy from Docker Hub (Recommended for Testing)
+### For End Users: Deploy from Docker Hub
+
+**Fastest way to test or deploy InternTrack** (once published to Docker Hub):
 
 ```sh
 # Create deployment directory
 mkdir interntrack && cd interntrack
 
 # Download configuration files
-curl -O https://raw.githubusercontent.com/ShayanAgha/Intern-Track/main/docker-compose.yml
+curl -O https://raw.githubusercontent.com/ShayanAgha/Intern-Track/main/docker-compose.hub.yml
 curl -O https://raw.githubusercontent.com/ShayanAgha/Intern-Track/main/.env.example
+mv docker-compose.hub.yml docker-compose.yml
 
 # Configure
 cp .env.example .env
 # Edit .env and set DJANGO_SECRET_KEY and POSTGRES_PASSWORD
 
-# Start
+# Start (pulls pre-built image from Docker Hub)
 docker compose up -d
 docker compose exec web python manage.py create_officer --email officer@example.edu --full-name "Your Name"
 ```
 
 Open <http://localhost:8000>.
 
-### Option 2: Build from Source (For Development/Customization)
+### For Developers: Build from Source
+
+**Clone the repository** to customize or contribute:
 
 ```sh
 git clone https://github.com/ShayanAgha/Intern-Track.git
@@ -85,12 +90,22 @@ cp .env.example .env
 Edit `.env` and set a unique `DJANGO_SECRET_KEY` and a local-only `POSTGRES_PASSWORD`, then start the stack:
 
 ```sh
-make up
+make up          # builds image from source
 make migrate
 make seed        # optional: load demo data
 ```
 
 Open <http://localhost:8000>.
+
+**After making changes** to templates, Python code, or static files:
+
+```sh
+docker compose down
+docker compose build --no-cache web
+docker compose up -d
+```
+
+See [`DOCKER_HUB_DEPLOYMENT.md`](DOCKER_HUB_DEPLOYMENT.md) for publishing your customized version.
 
 | Command | Purpose |
 |---|---|
@@ -287,11 +302,13 @@ The full control list with test evidence is in [`docs/security_checklist.md`](do
 
 | Document | Contents |
 |---|---|
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | **Developer guide**: How to fork, customize, test, and contribute |
+| [`PUBLISH_GUIDE.md`](PUBLISH_GUIDE.md) | **Publishing guide**: Quick steps to publish your version to Docker Hub |
+| [`DOCKER_HUB_DEPLOYMENT.md`](DOCKER_HUB_DEPLOYMENT.md) | **Deployment guide**: Comprehensive publishing and institutional deployment instructions |
 | [`docs/assumptions.md`](docs/assumptions.md) | Design decisions and working assumptions for each phase |
 | [`docs/architecture.md`](docs/architecture.md) | Entity-relationship and workflow diagrams |
 | [`docs/security_checklist.md`](docs/security_checklist.md) | Security controls mapped to tests |
 | [`docs/limitations.md`](docs/limitations.md) | Known limitations and deliberate trade-offs |
-| [`DOCKER_HUB_DEPLOYMENT.md`](DOCKER_HUB_DEPLOYMENT.md) | Publishing to Docker Hub and deployment guide for other institutions |
 
 ## Troubleshooting
 
