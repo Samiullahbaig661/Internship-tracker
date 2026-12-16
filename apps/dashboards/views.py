@@ -91,6 +91,7 @@ def placement_summary(request):
         },
     )
 
+
 CSV_HEADERS = [
     "Posting",
     "Company",
