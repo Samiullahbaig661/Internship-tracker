@@ -1,32 +1,165 @@
-{% extends "base.html" %}
+{% extends "layouts/app_shell.html" %}
+{% load static icons %}
+
 {% block title %}Placement summary{% endblock %}
+
+{% block extra_css %}
+<style>
+.stats-summary {
+  background: var(--ivory-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  margin-bottom: var(--space-6);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: var(--leading-relaxed);
+}
+
+.filter-form {
+  display: grid;
+  grid-template-columns: 2fr 1.5fr auto;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.filter-form input,
+.filter-form select {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  background: var(--ivory-white);
+  border: 1px solid var(--border-solid);
+  border-radius: var(--radius-md);
+}
+
+.filter-form input:focus,
+.filter-form select:focus {
+  outline: none;
+  border-color: var(--brand-burgundy);
+}
+
+.progress-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.progress-bar-container {
+  flex: 1;
+  height: 8px;
+  background: var(--ivory-cream);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--brand-burgundy);
+  border-radius: var(--radius-full);
+  transition: width 300ms ease;
+}
+
+.progress-text {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .filter-form {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container py-4">
-  <h1 class="h3 mb-3">Placement summary</h1>
-  <p class="text-muted">{{ totals.selected }} of {{ totals.positions }} positions filled ({{ totals.fill_rate }}%) across approved and closed postings. {{ totals.placed_students }} of {{ totals.total_students }} students placed.</p>
-  <form method="get" class="row g-2 mb-3">
-    <div class="col-md-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Title or company"></div>
-    <div class="col-md-4">
-      <select class="form-select" name="status">
-        <option value="">Any status</option>
-        {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
-      </select>
-    </div>
-    <div class="col-md-3 d-grid"><button class="btn btn-primary">Filter</button></div>
-  </form>
-  <table class="table table-hover align-middle">
-    <thead><tr><th>Posting</th><th>Company</th><th>Status</th><th>Applicants</th><th>Filled</th><th style="width:20%">Fill rate</th></tr></thead>
-    <tbody>
+<div class="page-header">
+  <h1 class="page-title">Placement summary</h1>
+  <p class="page-description">Track position fulfillment across all approved and closed internship postings.</p>
+</div>
+
+<!-- Stats Summary -->
+<div class="stats-summary">
+  <strong>{{ totals.selected }} of {{ totals.positions }}</strong> positions filled (<strong>{{ totals.fill_rate }}%</strong>) across approved and closed postings. 
+  <strong>{{ totals.placed_students }} of {{ totals.total_students }}</strong> students placed.
+</div>
+
+<!-- Filter Form -->
+<form method="get" class="filter-form">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search by title or company name">
+  <select name="status">
+    <option value="">Any status</option>
+    {% for value, label in statuses %}
+      <option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn-primary">Filter</button>
+</form>
+
+<!-- Table -->
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Posting</th>
+      <th>Company</th>
+      <th>Status</th>
+      <th>Applicants</th>
+      <th>Filled</th>
+      <th style="width: 25%;">Fill rate</th>
+    </tr>
+  </thead>
+  <tbody>
     {% for p in page %}
       <tr>
-        <td><a href="{% url 'postings:officer_posting_detail' p.pk %}">{{ p.title }}</a></td>
-        <td>{{ p.company.name }}</td><td>{{ p.get_status_display }}</td><td>{{ p.applicants }}</td>
+        <td>
+          <a href="{% url 'postings:officer_posting_detail' p.pk %}" style="color: var(--brand-burgundy); font-weight: var(--font-semibold); text-decoration: none;">
+            {{ p.title }}
+          </a>
+        </td>
+        <td>{{ p.company.name }}</td>
+        <td>
+          <span class="status-badge {{ p.status|lower|cut:'_' }}">
+            {{ p.get_status_display }}
+          </span>
+        </td>
+        <td>{{ p.applicants }}</td>
         <td>{{ p.selected }} / {{ p.positions }}</td>
-        <td><div class="progress" role="progressbar"><div class="progress-bar" style="width: {% widthratio p.selected p.positions 100 %}%"></div></div></td>
+        <td>
+          <div class="progress-cell">
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" style="width: {% if p.positions > 0 %}{% widthratio p.selected p.positions 100 %}{% else %}0{% endif %}%"></div>
+            </div>
+            <span class="progress-text">{% if p.positions > 0 %}{% widthratio p.selected p.positions 100 %}%{% else %}0%{% endif %}</span>
+          </div>
+        </td>
       </tr>
-    {% empty %}<tr><td colspan="6" class="text-muted">No postings match.</td></tr>{% endfor %}
-    </tbody>
-  </table>
-  {% include "postings/_pager.html" %}
+    {% empty %}
+      <tr>
+        <td colspan="6" class="empty-state">No postings match your filters.</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- Pagination -->
+{% if page.has_other_pages %}
+<div class="pagination">
+  {% if page.has_previous %}
+    <a class="page-link" href="?q={{ q }}&status={{ status }}&page={{ page.previous_page_number }}">Previous</a>
+  {% else %}
+    <span class="page-link disabled">Previous</span>
+  {% endif %}
+  
+  <span class="page-link disabled">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+  
+  {% if page.has_next %}
+    <a class="page-link" href="?q={{ q }}&status={{ status }}&page={{ page.next_page_number }}">Next</a>
+  {% else %}
+    <span class="page-link disabled">Next</span>
+  {% endif %}
 </div>
+{% endif %}
 {% endblock %}

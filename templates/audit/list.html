@@ -1,91 +1,225 @@
-{% extends "base.html" %}{% block title %}Audit log{% endblock %}{% block content %}
-<div class="container py-6">
-  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-6">
-    <h1 class="h3 mb-4 mb-md-0">Audit Log</h1>
-  </div>
-  
-  <!-- Filters -->
-  <div class="card mb-6">
-    <div class="card-body">
-      <form method="get" class="row g-3">
-        <div class="col-md-3">
-          <label class="form-label small text-muted mb-1">Action</label>
-          {{ form.action }}
-        </div>
-        <div class="col-md-3">
-          <label class="form-label small text-muted mb-1">Actor</label>
-          {{ form.actor }}
-        </div>
-        <div class="col-md-2">
-          <label class="form-label small text-muted mb-1">Role</label>
-          {{ form.role }}
-        </div>
-        <div class="col-md-2">
-          <label class="form-label small text-muted mb-1">From</label>
-          {{ form.date_from }}
-        </div>
-        <div class="col-md-2">
-          <label class="form-label small text-muted mb-1">To</label>
-          {{ form.date_to }}
-        </div>
-        <div class="col-12 d-flex gap-2 align-items-end">
-          <button class="btn btn-primary">Filter</button>
-          <a class="btn btn-outline-secondary" href="{% url 'audit:log_list' %}">Reset</a>
-        </div>
-        {% for errors in form.errors.values %}{% for e in errors %}<div class="col-12 text-danger small">{{ e }}</div>{% endfor %}{% endfor %}
-      </form>
-    </div>
-  </div>
-  
-  <!-- Audit Log Table -->
-  <div class="card">
-    <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
-        <thead class="table-light">
-          <tr>
-            <th style="width: 150px;">When</th>
-            <th>Action</th>
-            <th style="width: 15%;">Actor</th>
-            <th style="width: 10%;">Role</th>
-            <th>Target</th>
-            <th>Details</th>
-            <th style="width: 120px;">IP</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for e in page %}
-            <tr>
-              <td class="text-muted small" style="font-family: monospace;">{{ e.created_at|date:"Y-m-d H:i:s" }}</td>
-              <td>
-                {% if e.action == 'COMPANY_APPROVED' %}<i class="bi bi-check-circle text-success me-2"></i>{% elif e.action == 'COMPANY_REJECTED' %}<i class="bi bi-x-circle text-danger me-2"></i>{% elif e.action == 'APPLICATION_SELECTED' %}<i class="bi bi-trophy text-warning me-2"></i>{% else %}<i class="bi bi-shield-check text-muted me-2"></i>{% endif %}
-                {{ e.action }}
-              </td>
-              <td>{{ e.actor.email|default:"-" }}</td>
-              <td>
-                <span class="badge bg-{{ e.actor_role|yesno:'primary,info,warning,danger' }} text-{{ e.actor_role|yesno:'white,light,dark,white' }}">
-                  {{ e.actor_role|default:"-" }}
-                </span>
-              </td>
-              <td>
-                {% if e.target_type %}{{ e.target_type }} #{{ e.target_id }}{% else %}-{% endif %}
-              </td>
-              <td class="small text-muted">{{ e.metadata|truncatechars:150 }}</td>
-              <td>{{ e.ip_address|default:"-" }}</td>
-            </tr>
-          {% empty %}
-            <tr>
-              <td colspan="7" class="text-center text-muted py-5">
-                <i class="bi bi-shield-lock" style="font-size: 3rem; display: block; margin-bottom: 1rem; opacity: 0.3;"></i>
-                No events match your criteria.
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
-  
-  <!-- Pagination -->
-  {% include "postings/_pager.html" %}
+{% extends "layouts/app_shell.html" %}
+{% load static icons %}
+
+{% block title %}Audit log{% endblock %}
+
+{% block extra_css %}
+<style>
+.filter-panel {
+  background: var(--ivory-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.filter-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--text-primary);
+  background: transparent;
+  border: 1px solid var(--border-solid);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.btn-outline:hover {
+  background: var(--ivory-cream);
+  border-color: var(--brand-burgundy);
+  color: var(--brand-burgundy);
+}
+
+.monospace {
+  font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
+  font-size: var(--text-xs);
+}
+
+.action-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.action-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.action-icon.success { color: var(--success); }
+.action-icon.error { color: var(--error); }
+.action-icon.warning { color: var(--warning); }
+.action-icon.info { color: var(--info); }
+
+.role-badge {
+  display: inline-flex;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.role-badge.officer { background: #DBEAFE; color: #1E40AF; }
+.role-badge.employer { background: #FEF3C7; color: #92400E; }
+.role-badge.student { background: #E0E7FF; color: #4338CA; }
+
+@media (max-width: 1024px) {
+  .filter-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Audit log</h1>
+  <p class="page-description">System activity history and security audit trail.</p>
 </div>
+
+<!-- Filters -->
+<div class="filter-panel">
+  <form method="get">
+    <div class="filter-grid">
+      <div class="form-group">
+        <label class="form-label">Action</label>
+        {{ form.action }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Actor</label>
+        {{ form.actor }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Role</label>
+        {{ form.role }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">From</label>
+        {{ form.date_from }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">To</label>
+        {{ form.date_to }}
+      </div>
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn-primary">Apply filters</button>
+      <a href="{% url 'audit:log_list' %}" class="btn-outline">Reset</a>
+    </div>
+    {% for errors in form.errors.values %}
+      {% for e in errors %}
+        <div class="form-error">{{ e }}</div>
+      {% endfor %}
+    {% endfor %}
+  </form>
+</div>
+
+<!-- Table -->
+<table class="data-table">
+  <thead>
+    <tr>
+      <th style="width: 140px;">Timestamp</th>
+      <th>Action</th>
+      <th style="width: 15%;">Actor</th>
+      <th style="width: 10%;">Role</th>
+      <th>Target</th>
+      <th>Details</th>
+      <th style="width: 120px;">IP Address</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for e in page %}
+      <tr>
+        <td class="monospace" style="color: var(--text-muted);">
+          {{ e.created_at|date:"Y-m-d H:i:s" }}
+        </td>
+        <td>
+          <div class="action-cell">
+            {% if 'approved' in e.action|lower or 'success' in e.action|lower %}
+              <svg class="action-icon success" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            {% elif 'rejected' in e.action|lower or 'failed' in e.action|lower %}
+              <svg class="action-icon error" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+            {% elif 'selected' in e.action|lower %}
+              <svg class="action-icon warning" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            {% else %}
+              <svg class="action-icon info" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+            {% endif %}
+            <span>{{ e.action }}</span>
+          </div>
+        </td>
+        <td style="font-size: var(--text-sm);">{{ e.actor.email|default:"-" }}</td>
+        <td>
+          {% if e.actor_role %}
+            <span class="role-badge {{ e.actor_role|lower }}">{{ e.actor_role }}</span>
+          {% else %}
+            <span style="color: var(--text-muted);">-</span>
+          {% endif %}
+        </td>
+        <td style="font-size: var(--text-sm);">
+          {% if e.target_type %}
+            <span style="color: var(--text-muted);">{{ e.target_type }}</span> #{{ e.target_id }}
+          {% else %}
+            <span style="color: var(--text-muted);">-</span>
+          {% endif %}
+        </td>
+        <td style="font-size: var(--text-xs); color: var(--text-muted);">
+          {{ e.metadata|truncatechars:100 }}
+        </td>
+        <td class="monospace" style="color: var(--text-muted);">{{ e.ip_address|default:"-" }}</td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="7" class="empty-state">
+          {% icon 'shield-check' %}
+          <div style="margin-top: var(--space-2);">No events match your criteria.</div>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- Pagination -->
+{% if page.has_other_pages %}
+<div class="pagination">
+  {% if page.has_previous %}
+    <a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page.previous_page_number }}">Previous</a>
+  {% else %}
+    <span class="page-link disabled">Previous</span>
+  {% endif %}
+  
+  <span class="page-link disabled">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+  
+  {% if page.has_next %}
+    <a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page.next_page_number }}">Next</a>
+  {% else %}
+    <span class="page-link disabled">Next</span>
+  {% endif %}
+</div>
+{% endif %}
 {% endblock %}
