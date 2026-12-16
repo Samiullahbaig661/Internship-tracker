@@ -13,7 +13,7 @@ from . import services
 @require_role(User.Role.STUDENT)
 def student_dashboard(request):
     return render(
-        request, "dashboards/student.html", services.student_dashboard(request.user)
+        request, "dashboards/student_new.html", services.student_dashboard(request.user)
     )
 
 

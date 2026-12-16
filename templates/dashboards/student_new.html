@@ -1,0 +1,357 @@
+{% extends "layouts/app_shell.html" %}
+{% load static icons %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+.welcome-banner {
+  background: linear-gradient(135deg, var(--brand-burgundy) 0%, var(--brand-deep) 100%);
+  color: var(--text-inverse);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.welcome-title {
+  font-size: var(--text-2xl);
+  font-weight: var(--font-bold);
+  margin-bottom: var(--space-2);
+}
+
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.quick-action-card {
+  background: var(--ivory-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-decoration: none;
+  transition: all 150ms ease;
+}
+
+.quick-action-card:hover {
+  border-color: var(--brand-burgundy);
+  box-shadow: var(--shadow-md);
+}
+
+.quick-action-content h3 {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+  margin-bottom: var(--space-1);
+}
+
+.quick-action-content p {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.quick-action-icon {
+  width: 48px;
+  height: 48px;
+  color: var(--brand-burgundy);
+  opacity: 0.3;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.stat-card {
+  background: var(--ivory-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.stat-value {
+  font-size: var(--text-4xl);
+  font-weight: var(--font-bold);
+  color: var(--brand-burgundy);
+  line-height: 1;
+  margin-bottom: var(--space-2);
+}
+
+.stat-label {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.section-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.section-card {
+  background: var(--ivory-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.section-title {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+}
+
+.section-body {
+  padding: var(--space-5);
+}
+
+.list-item {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.list-item:last-child {
+  border-bottom: none;
+}
+
+.list-item-title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--brand-burgundy);
+  text-decoration: none;
+  display: block;
+  margin-bottom: var(--space-1);
+}
+
+.list-item-title:hover {
+  text-decoration: underline;
+}
+
+.list-item-meta {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.interview-time {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  background: var(--ivory-cream);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  color: var(--text-primary);
+  margin-top: var(--space-2);
+}
+
+.recommend-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+.recommend-card {
+  background: var(--ivory-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  position: relative;
+}
+
+.recommend-card:hover {
+  border-color: var(--brand-burgundy);
+}
+
+.match-badge {
+  display: inline-flex;
+  padding: var(--space-1) var(--space-2);
+  background: var(--ivory-cream);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 1024px) {
+  .section-row,
+  .recommend-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .quick-actions {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+{% if not profile %}
+  <div class="message message-warning">
+    {% icon 'alert-circle' %}
+    <span>No student profile was found for this account.</span>
+  </div>
+{% else %}
+
+<!-- Welcome Banner -->
+<div class="welcome-banner">
+  <h1 class="welcome-title">Welcome back, {{ user.full_name }}</h1>
+  {% if missing %}
+    <div style="margin-top: var(--space-3); padding: var(--space-3); background: rgba(255,255,255,0.1); border-radius: var(--radius-md);">
+      <strong>Complete your profile:</strong> {{ missing|join:", " }}.
+      <a href="{% url 'student_profile' %}" style="color: var(--ivory-cream); text-decoration: underline; margin-left: var(--space-2);">Update now</a>
+    </div>
+  {% endif %}
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions">
+  <a href="{% url 'postings:browse' %}" class="quick-action-card">
+    <div class="quick-action-content">
+      <h3>Find internships</h3>
+      <p>Search and apply to opportunities</p>
+    </div>
+    {% icon 'search' 'quick-action-icon' %}
+  </a>
+  <a href="{% url 'student_profile' %}" class="quick-action-card">
+    <div class="quick-action-content">
+      <h3>Update profile</h3>
+      <p>Add skills and experience</p>
+    </div>
+    {% icon 'user' 'quick-action-icon' %}
+  </a>
+</div>
+
+<!-- Application Stats -->
+<h2 class="section-title" style="margin-bottom: var(--space-4);">My applications</h2>
+<div class="stats-row">
+  {% for row in status_rows|slice:":4" %}
+  <div class="stat-card">
+    <div class="stat-value">{{ row.2 }}</div>
+    <div class="stat-label">{{ row.1 }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Sections Row -->
+<div class="section-row">
+  <!-- Upcoming Interviews -->
+  <div class="section-card">
+    <div class="section-header">
+      <h3 class="section-title">Upcoming interviews</h3>
+      <a href="{% url 'applications:student_application_list' %}" class="btn-secondary btn-sm">View all</a>
+    </div>
+    <div class="section-body">
+      {% if upcoming %}
+        {% for i in upcoming %}
+        <div class="list-item">
+          <strong class="list-item-title">{{ i.application.posting.title }}</strong>
+          <div class="list-item-meta">{{ i.application.posting.company.name }}</div>
+          <div class="interview-time">
+            {% icon 'clock' %}
+            {{ i.scheduled_at|date:"d M Y, H:i" }} · {{ i.get_mode_display }}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state" style="padding: var(--space-8);">
+          {% icon 'clock' %}
+          <div style="margin-top: var(--space-2);">No upcoming interviews</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  
+  <!-- Recent Applications -->
+  <div class="section-card">
+    <div class="section-header">
+      <h3 class="section-title">Recent applications</h3>
+      <a href="{% url 'applications:student_application_list' %}" class="btn-secondary btn-sm">View all</a>
+    </div>
+    <div class="section-body">
+      {% if recent %}
+        {% for a in recent %}
+        <div class="list-item">
+          <a href="{% url 'applications:student_application_detail' a.pk %}" class="list-item-title">{{ a.posting.title }}</a>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-2);">
+            <div class="list-item-meta">{{ a.posting.company.name }}</div>
+            <span class="status-badge {{ a.status|lower|cut:'_' }}">{{ a.get_status_display }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state" style="padding: var(--space-8);">
+          {% icon 'file-text' %}
+          <div style="margin-top: var(--space-2);">No applications yet</div>
+          <a href="{% url 'postings:browse' %}" class="btn-primary btn-sm" style="margin-top: var(--space-3);">Browse internships</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Recommended Opportunities -->
+<div class="section-card">
+  <div class="section-header">
+    <h3 class="section-title">Matches your skills</h3>
+  </div>
+  <div class="section-body">
+    {% if recommended %}
+      <div class="recommend-grid">
+        {% for p in recommended %}
+        <div class="recommend-card">
+          <h4 style="font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-2);">
+            <a href="{% url 'postings:posting_detail' p.pk %}" style="color: var(--brand-burgundy); text-decoration: none;">{{ p.title }}</a>
+          </h4>
+          <div style="font-size: var(--text-sm); color: var(--text-secondary); margin-bottom: var(--space-3);">{{ p.company.name }}</div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="match-badge">{{ p.matches }} skill{{ p.matches|pluralize }} match</span>
+            <a href="{% url 'postings:posting_detail' p.pk %}" class="btn-secondary btn-sm">View</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        {% icon 'search' %}
+        <div style="margin-top: var(--space-2);">
+          <strong>Add skills to your profile</strong> to see matching opportunities.
+        </div>
+        <a href="{% url 'postings:browse' %}" class="btn-secondary btn-sm" style="margin-top: var(--space-3);">Browse all</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endif %}
+{% endblock %}
