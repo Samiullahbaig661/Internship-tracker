@@ -1,11 +1,19 @@
-<h2 class="h6 mt-4">History</h2>
-<table class="table table-sm">
-  <thead><tr><th>When</th><th>Change</th><th>By</th><th>Note</th></tr></thead>
+{% load ui %}
+<h2 class="panel-title">History</h2>
+<table class="data-table">
+  <thead>
+    <tr><th>When</th><th>Change</th><th>By</th><th>Note</th></tr>
+  </thead>
   <tbody>
-  {% for h in application.history.all %}
-    <tr><td>{{ h.created_at|date:"d M Y H:i" }}</td>
-        <td>{% if h.from_status %}{{ h.from_status }} &rarr; {% endif %}{{ h.to_status }}</td>
-        <td>{{ h.actor.full_name|default:"-" }}</td><td>{{ h.note }}</td></tr>
-  {% endfor %}
+    {% for h in application.history.all %}
+    <tr>
+      <td>{{ h.created_at|date:"d M Y, H:i" }}</td>
+      <td>{% if h.from_status %}{{ h.from_status|human_status }} → {% endif %}{{ h.to_status|human_status }}</td>
+      <td>{{ h.actor.full_name|default:"—" }}</td>
+      <td>{{ h.note|default:"—" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4" class="empty-state">No history yet.</td></tr>
+    {% endfor %}
   </tbody>
 </table>

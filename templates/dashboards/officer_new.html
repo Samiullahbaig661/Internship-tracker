@@ -358,7 +358,7 @@
         {% if event.target %} · {{ event.target }}{% endif %}
       </div>
     </div>
-    <div class="activity-time">{{ event.created_at|timesince }} ago</div>
+    <div class="activity-time">{{ event.created_at|date:"d M Y, H:i" }}</div>
   </div>
   {% empty %}
   <div class="activity-item">

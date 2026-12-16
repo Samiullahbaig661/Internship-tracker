@@ -1,128 +1,104 @@
-{% extends "base.html" %}{% block title %}{{ posting.title }}{% endblock %}{% block content %}
-<div class="container py-6" style="max-width: 960px;">
-  <!-- Back Link -->
-  <a href="{% url 'postings:officer_posting_list' %}" class="mb-4" style="color: var(--brand-primary);">
-    <i class="bi bi-arrow-left me-2"></i>Back to posting review
-  </a>
-  
-  <div class="row g-5">
-    <!-- Main Content -->
-    <div class="col-lg-8">
-      <!-- Header -->
-      <div class="mb-6">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <div>
-            <h1 class="h3 mb-2" style="color: var(--brand-deep);">{{ posting.title }}</h1>
-            <div class="text-muted">
-              <i class="bi bi-building me-2"></i>
-              <a href="#" style="color: var(--brand-primary);">{{ posting.company.name }}</a>
-            </div>
-          </div>
-          <span class="badge bg-{{ posting.status|yesno:'warning,warning,success,danger' }} text-{{ posting.status|yesno:'dark,dark,white,white' }} px-4 py-2">
-            {{ posting.get_status_display }}
-          </span>
-        </div>
-        
-        <div class="d-flex flex-wrap gap-4 text-muted small mb-4">
-          <span><i class="bi bi-geo-alt me-2"></i>{{ posting.location }}</span>
-          <span><i class="bi bi-briefcase me-2"></i>{{ posting.get_work_mode_display }}</span>
-          <span><i class="bi bi-cash me-2"></i>{{ posting.stipend|default:"Unspecified" }}</span>
-          <span><i class="bi bi-calendar me-2"></i>Deadline: {{ posting.deadline|date:"M d, Y" }}</span>
-        </div>
-        
-        <!-- Position Facts -->
-        {% include "postings/_facts.html" %}
-        
-        {% if posting.status == "PENDING_REVIEW" %}
-          <div class="card border-0 shadow-sm mt-6">
-            <div class="card-body">
-              <h3 class="h6 mb-4" style="color: var(--brand-deep);">Review Action</h3>
-              
-              <div class="alert alert-info">
-                <div class="d-flex align-items-start">
-                  <i class="bi bi-info-circle-fill me-3 mt-1"></i>
-                  <div>
-                    <h5 class="mb-2">Approve or Reject</h5>
-                    <p class="mb-0">This posting is waiting for your approval. Review the details carefully before making a decision.</p>
-                  </div>
-                </div>
-              </div>
-              
-              <form method="post" action="{% url 'postings:officer_posting_approve' posting.pk %}" class="mb-3">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-success btn-lg">Approve Posting</button>
-              </form>
-              
-              <form method="post" action="{% url 'postings:officer_posting_reject' posting.pk %}" class="mt-4">
-                {% csrf_token %}
-                <div class="mb-3">
-                  <label class="form-label fw-semibold" for="id_reason">Rejection Reason (Required)</label>
-                  {{ reject_form.reason }}
-                  {% for error in reject_form.reason.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-                </div>
-                <button type="submit" class="btn btn-outline-danger">Reject Posting</button>
-              </form>
-            </div>
-          </div>
-        {% endif %}
-      </div>
-      
-      <!-- Description -->
-      <div class="card border-0 shadow-sm mb-6">
-        <div class="card-body">
-          <h3 class="h6 mb-4" style="color: var(--brand-deep);">Position Description</h3>
-          <div class="text-muted">{{ posting.description|linebreaks }}</div>
+{% extends "layouts/app_shell.html" %}
+{% load icons %}
+
+{% block title %}{{ posting.title }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'postings:officer_posting_list' %}" class="back-link">
+  {% icon 'arrow-left' %}
+  Back to posting review
+</a>
+
+<div class="header-row">
+  <div>
+    <h1 class="page-title">{{ posting.title }}</h1>
+    <p class="page-description">
+      <a href="{% url 'employers:officer_company_detail' posting.company.pk %}">{{ posting.company.name }}</a>
+    </p>
+  </div>
+  <span class="status-badge {{ posting.status|lower }}">{{ posting.get_status_display }}</span>
+</div>
+
+<div class="fact-row">
+  <span>{% icon 'map-pin' %} {{ posting.location }}</span>
+  <span>{% icon 'briefcase' %} {{ posting.get_work_mode_display }}</span>
+  <span>{% icon 'clock' %} {{ posting.duration_weeks }} weeks</span>
+  <span>{% icon 'banknote' %} {% if posting.stipend %}PKR {{ posting.stipend }} / month{% else %}Unpaid / not stated{% endif %}</span>
+  <span>{% icon 'calendar' %} Deadline {{ posting.deadline|date:"d M Y, H:i" }}</span>
+  <span>{% icon 'users' %} {{ posting.positions }} position{{ posting.positions|pluralize }}</span>
+</div>
+
+<div class="detail-grid">
+  <div>
+    {% if posting.status == "PENDING_APPROVAL" %}
+    <div class="panel">
+      <h2 class="panel-title">Review</h2>
+      <div class="callout callout-info">
+        {% icon 'info' %}
+        <div>
+          <strong>This posting is waiting for approval</strong>
+          Approving it makes the internship visible to students until the deadline.
         </div>
       </div>
-      
-      <!-- Requirements -->
-      <div class="card border-0 shadow-sm mb-6">
-        <div class="card-body">
-          <h3 class="h6 mb-4" style="color: var(--brand-deep);">Requirements</h3>
-          
-          <div class="row g-4">
-            <div class="col-md-6">
-              <h4 class="h6 mb-3">Required Skills</h4>
-              <div class="d-flex flex-wrap gap-2">
-                {% for s in posting.required_skills.all %}<span class="badge bg-light text-muted px-3 py-2">{{ s.name }}</span>{% empty %}<span class="text-muted">Not specified</span>{% endfor %}
-              </div>
-            </div>
-            <div class="col-md-6">
-              <h4 class="h6 mb-3">Qualifications</h4>
-              <p class="text-muted mb-0">{{ posting.qualifications|default:"Not specified" }}</p>
-            </div>
-          </div>
+      <form method="post" action="{% url 'postings:officer_posting_approve' posting.pk %}" class="action-row">
+        {% csrf_token %}
+        <button type="submit" class="btn-primary">Approve posting</button>
+      </form>
+      <form method="post" action="{% url 'postings:officer_posting_reject' posting.pk %}">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label" for="{{ reject_form.reason.id_for_label }}">Rejection reason</label>
+          {{ reject_form.reason }}
+          {% for error in reject_form.reason.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
         </div>
+        <button type="submit" class="btn-danger">Reject posting</button>
+      </form>
+    </div>
+    {% endif %}
+
+    {% if posting.rejection_reason %}
+    <div class="callout callout-warning">
+      {% icon 'alert-triangle' %}
+      <div>
+        <strong>Rejection reason</strong>
+        {{ posting.rejection_reason }}
       </div>
     </div>
-    
-    <!-- Sidebar -->
-    <div class="col-lg-4">
-      <div class="card border-0 shadow-sm sticky-top" style="top: 80px;">
-        <div class="card-body">
-          <h4 class="h6 mb-4" style="color: var(--brand-deep);">Posting Details</h4>
-          
-          <div class="mb-4">
-            <h5 class="h6 small text-muted mb-2">Status Information</h5>
-            <ul class="list-unstyled">
-              <li class="mb-2"><strong>Status:</strong> {{ posting.get_status_display }}</li>
-              <li class="mb-2"><strong>Created:</strong> {{ posting.created_at|date:"M d, Y" }}</li>
-              <li class="mb-2"><strong>Deadline:</strong> {{ posting.deadline|date:"M d, Y, H:i" }}</li>
-              {% if posting.updated_at %}<li><strong>Updated:</strong> {{ posting.updated_at|date:"M d, Y" }}</li>{% endif %}
-            </ul>
-          </div>
-          
-          <div class="mb-4">
-            <h5 class="h6 small text-muted mb-2">Position Details</h5>
-            <ul class="list-unstyled">
-              <li class="mb-2"><strong>Positions:</strong> {{ posting.positions }}</li>
-              <li class="mb-2"><strong>Work Mode:</strong> {{ posting.get_work_mode_display }}</li>
-              <li><strong>Stipend:</strong> {{ posting.stipend|default:"Unspecified" }}</li>
-            </ul>
-          </div>
-        </div>
+    {% endif %}
+
+    <div class="panel">
+      <h2 class="panel-title">Description</h2>
+      <div class="prose">{{ posting.description|linebreaks }}</div>
+    </div>
+
+    <div class="panel">
+      <h2 class="panel-title">Required skills</h2>
+      <div class="skill-list">
+        {% for s in posting.required_skills.all %}
+          <span class="skill-chip">{{ s.name }}</span>
+        {% empty %}
+          <span class="prose">Not specified</span>
+        {% endfor %}
       </div>
     </div>
   </div>
+
+  <aside>
+    <div class="panel">
+      <h2 class="panel-title">Record</h2>
+      <div class="meta-list">
+        <div class="meta-item"><span>Status</span><strong>{{ posting.get_status_display }}</strong></div>
+        <div class="meta-item"><span>Created</span><strong>{{ posting.created_at|date:"d M Y" }}</strong></div>
+        <div class="meta-item"><span>Updated</span><strong>{{ posting.updated_at|date:"d M Y" }}</strong></div>
+        <div class="meta-item"><span>Deadline</span><strong>{{ posting.deadline|date:"d M Y, H:i" }}</strong></div>
+        {% if posting.reviewed_at %}
+        <div class="meta-item"><span>Reviewed</span><strong>{{ posting.reviewed_at|date:"d M Y, H:i" }}</strong></div>
+        {% endif %}
+        {% if posting.reviewed_by %}
+        <div class="meta-item"><span>Reviewer</span><strong>{{ posting.reviewed_by.full_name }}</strong></div>
+        {% endif %}
+      </div>
+    </div>
+  </aside>
 </div>
 {% endblock %}

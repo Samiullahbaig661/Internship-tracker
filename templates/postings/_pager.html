@@ -1,7 +1,15 @@
 {% if page.has_other_pages %}
-<nav><ul class="pagination">
-  {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?{{ querystring }}&page={{ page.previous_page_number }}">Previous</a></li>{% endif %}
-  <li class="page-item disabled"><span class="page-link">{{ page.number }} / {{ page.paginator.num_pages }}</span></li>
-  {% if page.has_next %}<li class="page-item"><a class="page-link" href="?{{ querystring }}&page={{ page.next_page_number }}">Next</a></li>{% endif %}
-</ul></nav>
+<div class="pagination">
+  {% if page.has_previous %}
+    <a class="page-link" href="?{{ querystring }}&page={{ page.previous_page_number }}">Previous</a>
+  {% else %}
+    <span class="page-link disabled">Previous</span>
+  {% endif %}
+  <span class="page-link disabled">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}
+    <a class="page-link" href="?{{ querystring }}&page={{ page.next_page_number }}">Next</a>
+  {% else %}
+    <span class="page-link disabled">Next</span>
+  {% endif %}
+</div>
 {% endif %}

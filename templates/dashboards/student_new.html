@@ -255,7 +255,7 @@
 <!-- Application Stats -->
 <h2 class="section-title" style="margin-bottom: var(--space-4);">My applications</h2>
 <div class="stats-row">
-  {% for row in status_rows|slice:":4" %}
+  {% for row in status_rows %}
   <div class="stat-card">
     <div class="stat-value">{{ row.2 }}</div>
     <div class="stat-label">{{ row.1 }}</div>
@@ -305,7 +305,7 @@
           <a href="{% url 'applications:student_application_detail' a.pk %}" class="list-item-title">{{ a.posting.title }}</a>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-2);">
             <div class="list-item-meta">{{ a.posting.company.name }}</div>
-            <span class="status-badge {{ a.status|lower|cut:'_' }}">{{ a.get_status_display }}</span>
+            <span class="status-badge {{ a.status|lower }}">{{ a.get_status_display }}</span>
           </div>
         </div>
         {% endfor %}

@@ -1,6 +1,12 @@
+{% load icons %}
 {% if interview %}
-  <div class="alert alert-info">
-    <strong>Interview:</strong> {{ interview.scheduled_at|date:"d M Y, H:i" }} ({{ interview.get_mode_display }}), {{ interview.location_or_link }}
-    {% if interview.notes %}<br>{{ interview.notes }}{% endif %}
+<div class="callout callout-info">
+  {% icon 'calendar' %}
+  <div>
+    <strong>Interview</strong>
+    {{ interview.scheduled_at|date:"d M Y, H:i" }} · {{ interview.get_mode_display }}
+    {% if interview.location_or_link %} · {{ interview.location_or_link }}{% endif %}
+    {% if interview.notes %}<div>{{ interview.notes }}</div>{% endif %}
   </div>
+</div>
 {% endif %}

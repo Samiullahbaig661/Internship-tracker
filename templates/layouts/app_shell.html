@@ -10,8 +10,12 @@
   {% block extra_css %}{% endblock %}
 </head>
 <body class="app-layout">
+  <button type="button" class="mobile-nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="app-sidebar">
+    {% icon 'menu' %}
+  </button>
+  <div class="sidebar-backdrop" hidden></div>
   <!-- Sidebar -->
-  <aside class="app-sidebar">
+  <aside class="app-sidebar" id="app-sidebar">
     <div class="sidebar-header">
       <div class="sidebar-brand">
         <span class="brand-icon">I</span>
@@ -49,7 +53,7 @@
             {% icon 'layout-dashboard' 'nav-icon' %}
             <span>Dashboard</span>
           </a>
-          <a href="{% url 'postings:employer_posting_list' %}" class="nav-item {% if 'employer_posting' in request.resolver_match.url_name %}active{% endif %}">
+          <a href="{% url 'postings:employer_posting_list' %}" class="nav-item {% if 'employer_posting' in request.resolver_match.url_name or request.resolver_match.url_name == 'employer_application_detail' %}active{% endif %}">
             {% icon 'briefcase' 'nav-icon' %}
             <span>Postings</span>
           </a>
@@ -58,7 +62,7 @@
             {% icon 'layout-dashboard' 'nav-icon' %}
             <span>Dashboard</span>
           </a>
-          <a href="{% url 'postings:browse' %}" class="nav-item {% if request.resolver_match.url_name == 'postings:browse' %}active{% endif %}">
+          <a href="{% url 'postings:browse' %}" class="nav-item {% if request.resolver_match.namespace == 'postings' and request.resolver_match.url_name == 'browse' or request.resolver_match.url_name == 'posting_detail' %}active{% endif %}">
             {% icon 'search' 'nav-icon' %}
             <span>Discover</span>
           </a>
@@ -84,15 +88,18 @@
         </div>
       </div>
       <div class="sidebar-actions">
-        <a href="{% url 'notifications:list' %}" class="sidebar-action" title="Notifications">
+        <a href="{% url 'notifications:list' %}" class="sidebar-action{% if request.resolver_match.namespace == 'notifications' %} active{% endif %}" aria-label="Notifications">
           {% icon 'bell' %}
           {% if unread_notification_count %}
           <span class="notification-badge">{{ unread_notification_count }}</span>
           {% endif %}
         </a>
-        <form method="post" action="{% url 'logout' %}" class="d-inline">
+        <a href="{% url 'password_change' %}" class="sidebar-action{% if request.resolver_match.url_name == 'password_change' %} active{% endif %}" aria-label="Change password">
+          {% icon 'key' %}
+        </a>
+        <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}
-          <button type="submit" class="sidebar-action" title="Sign out">
+          <button type="submit" class="sidebar-action" aria-label="Sign out">
             {% icon 'log-out' %}
           </button>
         </form>
@@ -125,6 +132,27 @@
   <div class="toast-container" id="notif-toasts"></div>
   <script src="{% static 'js/notifications.js' %}"></script>
   {% endif %}
+  <script>
+    (function () {
+      var button = document.querySelector(".mobile-nav-toggle");
+      var sidebar = document.getElementById("app-sidebar");
+      var backdrop = document.querySelector(".sidebar-backdrop");
+      if (!button || !sidebar || !backdrop) return;
+      function setOpen(open) {
+        sidebar.classList.toggle("mobile-open", open);
+        backdrop.hidden = !open;
+        button.setAttribute("aria-expanded", open ? "true" : "false");
+        button.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+      }
+      button.addEventListener("click", function () {
+        setOpen(!sidebar.classList.contains("mobile-open"));
+      });
+      backdrop.addEventListener("click", function () { setOpen(false); });
+      sidebar.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () { setOpen(false); });
+      });
+    })();
+  </script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

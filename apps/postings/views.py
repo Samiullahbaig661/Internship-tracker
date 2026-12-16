@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -23,7 +24,19 @@ BASE_QS = Posting.objects.select_related("company", "reviewed_by").prefetch_rela
 
 
 def _own(request, pk):
-    return get_object_or_404(BASE_QS, pk=pk, company__owner=request.user)
+    submitted = Application.Status.SUBMITTED
+    selected = Application.Status.SELECTED
+    return get_object_or_404(
+        BASE_QS.annotate(
+            applicants=Count("applications"),
+            new_applicants=Count(
+                "applications", filter=Q(applications__status=submitted)
+            ),
+            selected=Count("applications", filter=Q(applications__status=selected)),
+        ),
+        pk=pk,
+        company__owner=request.user,
+    )
 
 
 def _form_data(form):
@@ -36,7 +49,9 @@ def _form_data(form):
 @require_approved_company
 def employer_posting_list(request):
     status = request.GET.get("status", "")
-    qs = BASE_QS.filter(company__owner=request.user)
+    qs = BASE_QS.filter(company__owner=request.user).annotate(
+        applicants=Count("applications")
+    )
     if status in Posting.Status.values:
         qs = qs.filter(status=status)
     page = Paginator(qs, 15).get_page(request.GET.get("page"))
@@ -136,6 +151,8 @@ def employer_posting_close(request, pk):
 @require_role(User.Role.OFFICER)
 def officer_posting_list(request):
     status = request.GET.get("status", Posting.Status.PENDING_APPROVAL)
+    if status == "all":
+        status = ""
     qs = BASE_QS
     if status in Posting.Status.values:
         qs = qs.filter(status=status)

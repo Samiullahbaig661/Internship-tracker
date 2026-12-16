@@ -6,6 +6,7 @@ from django.views.decorators.http import require_POST
 from apps.accounts.models import User
 from apps.accounts.permissions import require_role
 from apps.core.exceptions import InvalidTransition
+from apps.postings.models import Posting
 
 from . import services
 from .forms import CompanyForm, RejectionForm
@@ -38,7 +39,14 @@ def officer_company_detail(request, pk):
     return render(
         request,
         "employers/officer_company_detail.html",
-        {"company": company, "reject_form": RejectionForm()},
+        {
+            "company": company,
+            "reject_form": RejectionForm(),
+            "posting_total": company.postings.count(),
+            "open_postings": company.postings.filter(
+                status=Posting.Status.APPROVED
+            ).count(),
+        },
     )
 
 

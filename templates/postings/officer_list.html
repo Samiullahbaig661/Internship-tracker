@@ -11,7 +11,7 @@
 
 <!-- Tabs -->
 <div class="page-tabs">
-  <a href="{% url 'postings:officer_posting_list' %}" class="tab-link {% if not status %}active{% endif %}">All postings</a>
+  <a href="?status=all" class="tab-link {% if not status %}active{% endif %}">All postings</a>
   {% for value, label in statuses %}
     <a href="?status={{ value }}" class="tab-link {% if value == status %}active{% endif %}">
       {{ label }}
