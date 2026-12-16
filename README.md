@@ -79,6 +79,18 @@ Open <http://localhost:8000>.
 | `make logs` | Follow service logs |
 | `make down` | Stop the stack (add `-v` to `docker compose down` only if you intend to delete the database and uploaded files) |
 
+**Rebuilding after code changes**
+
+When templates, Python code, or static assets are updated, Docker needs a fresh image to serve the latest changes:
+
+```sh
+docker compose down
+docker compose build --no-cache web
+docker compose up -d
+```
+
+The rebuild takes about 2–5 minutes. Omit `--no-cache` for faster rebuilds when only application code changed, but always use it after pulling updates to ensure dependencies are fresh.
+
 Create a placement officer account (the command prompts for a password):
 
 ```sh
@@ -261,7 +273,7 @@ The full control list with test evidence is in [`docs/security_checklist.md`](do
 
 - **Port 8000 is busy:** change the published port in `docker-compose.yml` and use that port in the browser.
 - **Database is not ready:** check `docker compose ps` and `docker compose logs db`; wait for the health check before running migrations.
-- **Pages look unstyled:** rebuild with `docker compose up --build -d`; static files are collected at image build time and served by WhiteNoise.
+- **Pages look unstyled or show old design:** Docker copies source into the image at build time. After pulling updates or changing templates, rebuild with `docker compose down && docker compose build --no-cache web && docker compose up -d`. Static files are collected at image build time and served by WhiteNoise.
 - **Cannot log in over plain HTTP in production settings:** keep `DJANGO_HTTPS=0` for local Docker use; set it to `1` only behind HTTPS.
 - **WebSocket connection fails:** confirm Redis is healthy and the app is served through Daphne. Persisted notifications remain available after reconnecting.
 - **Environment changes are not reflected:** recreate the service with `docker compose up --build -d web`.
