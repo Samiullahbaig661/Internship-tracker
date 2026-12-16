@@ -28,15 +28,15 @@ docker compose ps
 # 2. Build the production image
 docker compose build web
 
-# 3. Tag the image (replace 'yourusername' with your Docker Hub username)
-docker tag intern-track-web yourusername/interntrack:1.0.0
-docker tag intern-track-web yourusername/interntrack:1.0
-docker tag intern-track-web yourusername/interntrack:latest
+# 3. Tag the image (replace 'hammadasher' with your Docker Hub username)
+docker tag intern-track-web hammadasher/interntrack:1.0.0
+docker tag intern-track-web hammadasher/interntrack:1.0
+docker tag intern-track-web hammadasher/interntrack:latest
 
 # 4. Push to Docker Hub
-docker push yourusername/interntrack:1.0.0
-docker push yourusername/interntrack:1.0
-docker push yourusername/interntrack:latest
+docker push hammadasher/interntrack:1.0.0
+docker push hammadasher/interntrack:1.0
+docker push hammadasher/interntrack:latest
 ```
 
 ## After Publishing

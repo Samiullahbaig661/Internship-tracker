@@ -19,15 +19,15 @@ docker compose build web
 
 # Tag it for Docker Hub
 # Format: docker tag <local-image> <dockerhub-username>/interntrack:<version>
-docker tag intern-track-web shayanagha/interntrack:latest
-docker tag intern-track-web shayanagha/interntrack:1.0.0
+docker tag intern-track-web hammadasher/interntrack:latest
+docker tag intern-track-web hammadasher/interntrack:1.0.0
 ```
 
 ### Step 2: Push to Docker Hub
 
 ```bash
-docker push shayanagha/interntrack:latest
-docker push shayanagha/interntrack:1.0.0
+docker push hammadasher/interntrack:latest
+docker push hammadasher/interntrack:1.0.0
 ```
 
 The push will upload all layers (about 500-700 MB total) to Docker Hub.
@@ -39,7 +39,7 @@ Create a production-ready `docker-compose.yml` that uses the published image:
 ```yaml
 services:
   web:
-    image: shayanagha/interntrack:latest  # Use published image instead of building
+    image: hammadasher/interntrack:latest  # Use published image instead of building
     env_file: .env
     environment:
       POSTGRES_HOST: db
