@@ -53,6 +53,29 @@ Out of scope: automated candidate ranking, external job-platform integrations, b
 
 Requirements: Docker Desktop with Docker Compose v2.
 
+### Option 1: Deploy from Docker Hub (Recommended for Testing)
+
+```sh
+# Create deployment directory
+mkdir interntrack && cd interntrack
+
+# Download configuration files
+curl -O https://raw.githubusercontent.com/ShayanAgha/Intern-Track/main/docker-compose.yml
+curl -O https://raw.githubusercontent.com/ShayanAgha/Intern-Track/main/.env.example
+
+# Configure
+cp .env.example .env
+# Edit .env and set DJANGO_SECRET_KEY and POSTGRES_PASSWORD
+
+# Start
+docker compose up -d
+docker compose exec web python manage.py create_officer --email officer@example.edu --full-name "Your Name"
+```
+
+Open <http://localhost:8000>.
+
+### Option 2: Build from Source (For Development/Customization)
+
 ```sh
 git clone https://github.com/ShayanAgha/Intern-Track.git
 cd Intern-Track
@@ -268,6 +291,7 @@ The full control list with test evidence is in [`docs/security_checklist.md`](do
 | [`docs/architecture.md`](docs/architecture.md) | Entity-relationship and workflow diagrams |
 | [`docs/security_checklist.md`](docs/security_checklist.md) | Security controls mapped to tests |
 | [`docs/limitations.md`](docs/limitations.md) | Known limitations and deliberate trade-offs |
+| [`DOCKER_HUB_DEPLOYMENT.md`](DOCKER_HUB_DEPLOYMENT.md) | Publishing to Docker Hub and deployment guide for other institutions |
 
 ## Troubleshooting
 

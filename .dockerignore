@@ -1,12 +1,47 @@
-**/*.py[cod]
+# Git
 .git
-.venv
-venv
-.env
-media
-private_media
-staticfiles
+.gitignore
+.github
+
+# Python
 __pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info
+dist
+build
+.venv
+.env
+
+# Django
+*.log
+db.sqlite3
+media/
+private_media/
+staticfiles/
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# Testing
 .pytest_cache
-.ruff_cache
-INTERNSHIP_TRACKER_BUILD_PLAN.md
+.coverage
+htmlcov
+.tox
+
+# Documentation drafts
+*.md
+!README.md
+docs/
+
+# Local development
+docker-compose.override.yml
+Makefile

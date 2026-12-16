@@ -1,0 +1,56 @@
+# Docker Compose configuration for deploying from Docker Hub
+# Use this file if you're deploying the pre-built image without source code
+# 
+# Usage:
+#   docker compose -f docker-compose.hub.yml up -d
+#
+# Or rename this file to docker-compose.yml and use regular commands
+
+services:
+  web:
+    image: shayanagha/interntrack:latest  # Pull from Docker Hub instead of building
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      REDIS_URL: redis://redis:6379/0
+      CACHE_REDIS_URL: redis://redis:6379/1
+    ports:
+      - "8000:8000"
+    volumes:
+      - media:/app/media
+      - private_media:/app/private_media
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-interntrack}
+      POSTGRES_USER: ${POSTGRES_USER:-interntrack}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-interntrack} -d ${POSTGRES_DB:-interntrack}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
+  media:
+  private_media:
