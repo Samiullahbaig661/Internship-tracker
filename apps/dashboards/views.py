@@ -29,7 +29,6 @@ def employer_dashboard(request):
 
 @require_role(User.Role.OFFICER)
 def officer_dashboard(request):
-    from apps.applications.models import Application
     from apps.employers.models import Company
     
     base_context = services.officer_dashboard()
