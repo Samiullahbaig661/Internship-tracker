@@ -9,15 +9,21 @@ Migrating all authenticated pages from `base.html` to `layouts/app_shell.html` w
 - [x] `templates/dashboards/officer_new.html` - Already using app_shell
 - [x] `templates/employers/officer_company_list.html` - Migrated with tabs and data table
 - [x] `templates/postings/officer_list.html` - Migrated with tabs and data table
+- [x] `templates/dashboards/placement.html` - Placement summary with filters and progress bars
+- [x] `templates/audit/list.html` - Audit log with comprehensive filters
+
+### Student Pages
+- [x] `templates/dashboards/student_new.html` - New dashboard with welcome banner, stats, interviews
+
+### Shared Authenticated Pages
+- [x] `templates/notifications/list.html` - Notifications with tabs
 
 ## In Progress ⏳
 
 ### Officer Pages
 - [ ] `templates/employers/officer_company_detail.html` - Detail page with approval actions
 - [ ] `templates/postings/officer_detail.html` - Detail page with approval actions
-- [ ] `templates/dashboards/placement.html` - Placement summary with filters
-- [ ] `templates/audit/list.html` - Audit log with filters and pagination
-- [ ] `templates/dashboards/officer.html` - OLD dashboard (to be replaced/removed)
+- [ ] `templates/dashboards/officer.html` - OLD dashboard (should be removed/replaced)
 
 ### Employer Pages
 - [ ] `templates/dashboards/employer.html` - Dashboard
